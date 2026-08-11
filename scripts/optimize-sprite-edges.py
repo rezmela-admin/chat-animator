@@ -29,6 +29,7 @@ TRUSTED_ALPHA = 0.72
 COLOR_BLEED_PASSES = 12
 MATTE_CONTRACT_BLEND = 0.38
 MATTE_FEATHER_RADIUS = 0.28
+GREEN_SPILL_TOLERANCE = 0.04
 
 
 def definition(manifest: dict) -> dict:
@@ -93,6 +94,16 @@ def decontaminate_edge_colors(rgba: np.ndarray) -> np.ndarray:
         valid[fill] = True
         edge = (alpha > 0) & ~valid
 
+    # A few low-alpha pixels can still retain the green matte after the
+    # resize, especially around fine hair. Preserve their red/blue color but
+    # stop the matte green channel from becoming a visible halo on dark bases.
+    green_excess = colors[..., 1] - np.maximum(colors[..., 0], colors[..., 2])
+    spill = (alpha > 0) & (alpha < TRUSTED_ALPHA) & (green_excess > GREEN_SPILL_TOLERANCE)
+    colors[spill, 1] = np.minimum(
+        colors[spill, 1],
+        np.maximum(colors[spill, 0], colors[spill, 2]) + GREEN_SPILL_TOLERANCE,
+    )
+
     output = rgba.copy()
     output[..., :3] = colors
     return output
@@ -138,6 +149,17 @@ def resize_premultiplied(frame: Image.Image, size: tuple[int, int]) -> Image.Ima
     safe_alpha = np.maximum(raw_resized_alpha[..., None], 1 / 255)
     resized_linear = np.clip(resized_premultiplied / safe_alpha, 0.0, 1.0)
     resized_rgb = np.clip(linear_to_srgb(resized_linear), 0.0, 1.0)
+    resized_green_excess = resized_rgb[..., 1] - np.maximum(resized_rgb[..., 0], resized_rgb[..., 2])
+    resized_spill = (
+        (resized_alpha > 0)
+        & (resized_alpha < TRUSTED_ALPHA)
+        & (resized_green_excess > GREEN_SPILL_TOLERANCE)
+    )
+    resized_rgb[resized_spill, 1] = np.minimum(
+        resized_rgb[resized_spill, 1],
+        np.maximum(resized_rgb[resized_spill, 0], resized_rgb[resized_spill, 2])
+        + GREEN_SPILL_TOLERANCE,
+    )
     resized_rgb[resized_alpha < 1 / 255] = 0
 
     output = np.dstack((resized_rgb, resized_alpha))

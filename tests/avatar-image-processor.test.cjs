@@ -69,6 +69,31 @@ test('chroma processing removes green spill from anti-aliased feature edges', ()
   assert.equal(rgba[(((40 * width) + 35) * 4) + 3], 255);
 });
 
+test('chroma processing keeps non-green edge color while suppressing green matte', () => {
+  const width = 80;
+  const height = 80;
+  const data = Buffer.alloc(width * height * 3);
+  const paint = (x, y, r, g, b) => {
+    const offset = ((y * width) + x) * 3;
+    data[offset] = r;
+    data[offset + 1] = g;
+    data[offset + 2] = b;
+  };
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) paint(x, y, 0, 255, 0);
+  }
+  for (let y = 30; y < 50; y += 1) {
+    paint(29, y, 90, 202, 45);
+    for (let x = 30; x < 50; x += 1) paint(x, y, 180, 150, 90);
+  }
+  const rgba = chromaToRgba(data, width, height, 3);
+  const edgeOffset = (((40 * width) + 29) * 4);
+  assert.ok(rgba[edgeOffset + 3] > 40 && rgba[edgeOffset + 3] < 220);
+  assert.ok(rgba[edgeOffset] > 130);
+  assert.ok(rgba[edgeOffset + 2] > 60);
+  assert.ok(rgba[edgeOffset + 1] < rgba[edgeOffset]);
+});
+
 test('manual mapping mode preserves a bordered sheet and proposes an inner crop', () => {
   const width = 100;
   const height = 100;

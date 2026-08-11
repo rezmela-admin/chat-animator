@@ -17,6 +17,7 @@ const MAXIMUM_ERASE_POINTS_PER_STROKE = 600;
 const MAXIMUM_ERASE_PAINT_BUDGET = 60_000_000;
 const MINIMUM_ERASE_RADIUS = 2;
 const MAXIMUM_ERASE_RADIUS = 320;
+const GREEN_SPILL_TOLERANCE = 10;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const colorDistance = (r, g, b, background) => Math.sqrt(
@@ -183,8 +184,10 @@ function chromaToRgba(data, width, height, channels) {
     const recoveredR = alpha < 255 ? recover(r, background.r) : r;
     let recoveredG = alpha < 255 ? recover(g, background.g) : g;
     const recoveredB = alpha < 255 ? recover(b, background.b) : b;
-    if (alpha < 250) {
-      const naturalGreenLimit = Math.max(recoveredR, recoveredB) + 18 + Math.round((alpha / 255) * 22);
+    if (alpha < 250 && greenExcess > GREEN_SPILL_TOLERANCE) {
+      const naturalGreenLimit = Math.max(recoveredR, recoveredB)
+        + 8
+        + Math.round((alpha / 255) * 12);
       recoveredG = Math.min(recoveredG, naturalGreenLimit);
     }
     rgba[targetOffset] = recoveredR;
