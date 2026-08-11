@@ -36,13 +36,6 @@
     sensitivity: $('sensitivity'),
     smoothing: $('smoothing'),
     articulation: $('articulation'),
-    blinkRate: $('blinkRate'),
-    scaleTarget: $('scaleTarget'),
-    featureScaleX: $('featureScaleX'),
-    featureScaleY: $('featureScaleY'),
-    dragTarget: $('dragTarget'),
-    saveLayout: $('saveLayout'),
-    resetLayout: $('resetLayout'),
     saveStatus: $('saveStatus'),
     openAvatarStudio: $('openAvatarStudio'),
     cleanMode: $('cleanMode'),
@@ -61,7 +54,7 @@
   const ambient = new AmbientExpressionScheduler({
     setEyes: state => renderer.setState('eyes', state),
     setBrows: state => renderer.setState('brows', state),
-    getBlinkRate: () => elements.blinkRate.value
+    getBlinkRate: () => fit?.settings?.blinkRate || schema.DEFAULT_SETTINGS.blinkRate
   });
   let fit = schema.normalizeFit({});
   let avatarId = null;
@@ -118,14 +111,17 @@
   }
 
   function currentSettings() {
+    const savedSettings = fit?.settings || schema.DEFAULT_SETTINGS;
     return {
       sensitivity: elements.sensitivity.value,
       smoothing: elements.smoothing.value,
       articulation: elements.articulation.value,
-      blinkRate: elements.blinkRate.value,
+      // Preserve settings written by older versions even though those controls
+      // are no longer part of the streamlined playback view.
+      blinkRate: savedSettings.blinkRate,
       source: elements.source.value,
-      scaleTarget: elements.scaleTarget.value,
-      dragTarget: elements.dragTarget.value
+      scaleTarget: savedSettings.scaleTarget,
+      dragTarget: savedSettings.dragTarget
     };
   }
 
@@ -167,11 +163,11 @@
   }
 
   function applySettings(settings) {
-    for (const key of ['sensitivity', 'smoothing', 'articulation', 'blinkRate', 'source', 'scaleTarget', 'dragTarget']) {
-      elements[key].value = settings[key];
-    }
+    elements.sensitivity.value = settings.sensitivity;
+    elements.smoothing.value = settings.smoothing;
+    elements.articulation.value = settings.articulation;
+    elements.source.value = settings.source;
     updateSettingOutputs();
-    syncScaleControls();
     updateCaptureSourceVisibility();
   }
 
@@ -179,25 +175,6 @@
     $('sensitivityOut').textContent = `${Number(elements.sensitivity.value).toFixed(2)}×`;
     $('smoothingOut').textContent = Number(elements.smoothing.value).toFixed(2);
     $('articulationOut').textContent = `${Number(elements.articulation.value).toFixed(2)}×`;
-    $('blinkRateOut').textContent = `${Number(elements.blinkRate.value).toFixed(1)}s`;
-  }
-
-  function selectedScaleKinds() {
-    return elements.scaleTarget.value === 'all' ? schema.FEATURE_KINDS : [elements.scaleTarget.value];
-  }
-
-  function syncScaleControls() {
-    const kinds = selectedScaleKinds();
-    const xValues = kinds.map(kind => fit.featureScales[kind].x);
-    const yValues = kinds.map(kind => fit.featureScales[kind].y);
-    elements.featureScaleX.value = xValues[0];
-    elements.featureScaleY.value = yValues[0];
-    $('featureScaleXOut').textContent = xValues.every(value => value === xValues[0])
-      ? `${Number(xValues[0]).toFixed(2)}×`
-      : 'mixed';
-    $('featureScaleYOut').textContent = yValues.every(value => value === yValues[0])
-      ? `${Number(yValues[0]).toFixed(2)}×`
-      : 'mixed';
   }
 
   function updateCaptureSourceVisibility() {
@@ -351,18 +328,6 @@
     else showReadyMessage();
   }
 
-  function updateScale(axis) {
-    const control = axis === 'x' ? elements.featureScaleX : elements.featureScaleY;
-    for (const kind of selectedScaleKinds()) fit.featureScales[kind][axis] = Number(control.value);
-    syncScaleControls();
-    renderer.setFit(fit);
-    queueFitSave();
-  }
-
-  function dragKinds(target = elements.dragTarget.value) {
-    return target === 'all' ? schema.FEATURE_KINDS : [target];
-  }
-
   function isCleanMode() {
     return document.body.classList.contains('clean-mode');
   }
@@ -381,44 +346,26 @@
   }
 
   function beginDrag(event) {
-    if (event.button !== 0) return;
+    // Facial geometry belongs to Avatar Studio. The main app only allows
+    // whole-avatar framing while Avatar-only mode is active.
+    if (event.button !== 0 || !isCleanMode()) return;
     event.preventDefault();
-    elements.featureGroup.focus({ preventScroll: true });
-    dragging = isCleanMode()
-      ? {
-        mode: 'avatar',
-        pointerId: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
-        avatarView: structuredClone(fit.avatarView)
-      }
-      : {
-        mode: 'features',
-        pointerId: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
-        target: elements.dragTarget.value,
-        offsets: structuredClone(fit.offsets)
-      };
+    dragging = {
+      mode: 'avatar',
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      avatarView: structuredClone(fit.avatarView)
+    };
     elements.faceWrap.setPointerCapture(event.pointerId);
     elements.avatar.classList.add('dragging');
   }
 
   function moveDrag(event) {
     if (!dragging || dragging.pointerId !== event.pointerId) return;
-    if (dragging.mode === 'avatar') {
-      fit.avatarView.x = clamp(dragging.avatarView.x + (event.clientX - dragging.x) / window.innerWidth, -2, 2);
-      fit.avatarView.y = clamp(dragging.avatarView.y + (event.clientY - dragging.y) / window.innerHeight, -2, 2);
-      applyAvatarView();
-      return;
-    }
-    const deltaX = (event.clientX - dragging.x) / elements.avatar.clientWidth;
-    const deltaY = (event.clientY - dragging.y) / elements.avatar.clientHeight;
-    for (const kind of dragKinds(dragging.target)) {
-      fit.offsets[kind].x = dragging.offsets[kind].x + deltaX;
-      fit.offsets[kind].y = dragging.offsets[kind].y + deltaY;
-    }
-    renderer.setFit(fit);
+    fit.avatarView.x = clamp(dragging.avatarView.x + (event.clientX - dragging.x) / window.innerWidth, -2, 2);
+    fit.avatarView.y = clamp(dragging.avatarView.y + (event.clientY - dragging.y) / window.innerHeight, -2, 2);
+    applyAvatarView();
   }
 
   function finishDrag(event) {
@@ -428,26 +375,6 @@
     }
     dragging = null;
     elements.avatar.classList.remove('dragging');
-    queueFitSave();
-  }
-
-  function moveWithKeyboard(event) {
-    if (isCleanMode()) return;
-    const directions = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1]
-    };
-    const direction = directions[event.key];
-    if (!direction) return;
-    event.preventDefault();
-    const pixels = event.shiftKey ? 10 : 1;
-    for (const kind of dragKinds()) {
-      fit.offsets[kind].x += direction[0] * pixels / elements.avatar.clientWidth;
-      fit.offsets[kind].y += direction[1] * pixels / elements.avatar.clientHeight;
-    }
-    renderer.setFit(fit);
     queueFitSave();
   }
 
@@ -515,7 +442,7 @@
     elements.cleanMode.textContent = enabled ? 'Show controls' : 'Avatar-only mode';
     elements.featureGroup.setAttribute('aria-label', enabled
       ? 'Avatar framing. Drag to reposition the whole avatar, use the mouse wheel or plus and minus keys to resize.'
-      : 'Avatar features. Drag to reposition the selected feature, or use the arrow keys for precise movement.');
+      : 'Avatar facial features. Placement is managed in Avatar Studio.');
     applyAvatarView();
     if (!enabled) elements.cleanMode.focus();
   }
@@ -537,15 +464,6 @@
     elements.sensitivity.addEventListener('input', () => { updateSettingOutputs(); queueFitSave(); });
     elements.smoothing.addEventListener('input', () => { updateSettingOutputs(); queueFitSave(); });
     elements.articulation.addEventListener('input', () => { updateSettingOutputs(); queueFitSave(); });
-    elements.blinkRate.addEventListener('input', () => {
-      updateSettingOutputs();
-      if (lifecycleState === 'listening') ambient.restart();
-      queueFitSave();
-    });
-    elements.scaleTarget.addEventListener('change', () => { syncScaleControls(); queueFitSave(); });
-    elements.dragTarget.addEventListener('change', queueFitSave);
-    elements.featureScaleX.addEventListener('input', () => updateScale('x'));
-    elements.featureScaleY.addEventListener('input', () => updateScale('y'));
 
     elements.faceWrap.addEventListener('pointerdown', beginDrag);
     elements.faceWrap.addEventListener('pointermove', moveDrag);
@@ -553,18 +471,6 @@
     elements.faceWrap.addEventListener('pointercancel', finishDrag);
     elements.faceWrap.addEventListener('wheel', zoomAvatar, { passive: false });
     elements.faceWrap.addEventListener('dblclick', resetAvatarView);
-    elements.featureGroup.addEventListener('keydown', moveWithKeyboard);
-
-    elements.saveLayout.addEventListener('click', () => void saveFit({ announce: true }));
-    elements.resetLayout.addEventListener('click', async () => {
-      const settings = currentSettings();
-      fit = schema.normalizeFit({ version: schema.SCHEMA_VERSION, settings }, { avatarId });
-      renderer.setFit(fit);
-      applyAvatarView();
-      syncScaleControls();
-      await saveFit();
-      showSaveMessage('Reset and saved');
-    });
     elements.openAvatarStudio.addEventListener('click', () => {
       if (!window.chatAnimator?.openAvatarStudio) {
         showSaveMessage('Avatar Studio is available in the desktop app.', true);

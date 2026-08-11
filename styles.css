@@ -123,7 +123,7 @@ h1 {
 .feature-group {
   position: absolute;
   inset: 0;
-  cursor: grab;
+  cursor: default;
   touch-action: none;
 }
 
@@ -310,38 +310,6 @@ input {
   font-size: 12px;
 }
 
-.drag-help {
-  display: grid;
-  gap: 8px;
-  color: #b8c4e5;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.drag-help strong {
-  color: #8996b8;
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.save-actions {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  gap: 10px;
-}
-
-.save-actions span {
-  min-width: 80px;
-  color: #88f0be;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.save-actions .save-error {
-  color: #ffb4b4;
-}
-
 .avatar-creator {
   margin-top: 20px;
   overflow: hidden;
@@ -378,9 +346,23 @@ input {
   line-height: 1.55;
 }
 
-.avatar-studio-launch > button {
+.avatar-studio-launch-actions > button {
   min-width: 190px;
   min-height: 48px;
+}
+
+.avatar-studio-launch-actions {
+  display: grid;
+  justify-items: stretch;
+  gap: 7px;
+  min-width: 190px;
+}
+
+.avatar-studio-launch-actions #saveStatus {
+  min-height: 1.2em;
+  color: #ffb4b4;
+  font-size: 11px;
+  text-align: center;
 }
 
 .avatar-creator > summary {
@@ -959,7 +941,7 @@ input {
     grid-template-columns: 1fr;
   }
 
-  .avatar-studio-launch > button {
+  .avatar-studio-launch-actions > button {
     width: 100%;
   }
 

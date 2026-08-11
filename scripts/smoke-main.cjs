@@ -149,6 +149,9 @@ app.whenReady().then(async () => {
       const audioControlsOverflow = document.querySelector('.controls').scrollWidth
         - document.querySelector('.controls').clientWidth;
       const studioLaunchVisible = !document.getElementById('openAvatarStudio').closest('section').hidden;
+      const tuningControlIds = [...document.querySelectorAll('.tuning input')].map(element => element.id);
+      const geometryControlsRemoved = !['blinkRate', 'scaleTarget', 'featureScaleX', 'featureScaleY', 'dragTarget', 'saveLayout', 'resetLayout']
+        .some(id => document.getElementById(id));
       const sources = await window.chatAnimator.listCaptureSources();
       if (sources[0]) await window.chatAnimator.selectCaptureSource(sources[0].id);
 
@@ -181,6 +184,8 @@ app.whenReady().then(async () => {
         audioControlsOverlap,
         audioControlsOverflow,
         studioLaunchVisible,
+        tuningControlIds,
+        geometryControlsRemoved,
         sourceCount: sources.length,
         loopbackWithoutTargetDisabled,
         inputCanStart,
@@ -308,6 +313,9 @@ app.whenReady().then(async () => {
       throw new Error('The responsive audio controls overlap or overflow at a narrow supported window size.');
     }
     if (!result.studioLaunchVisible) throw new Error('The dedicated Avatar Studio launch control is unavailable.');
+    if (result.tuningControlIds.join(',') !== 'sensitivity,smoothing,articulation' || !result.geometryControlsRemoved) {
+      throw new Error('The main window still exposes avatar geometry controls that belong in Avatar Studio.');
+    }
     if (!studioResult.studioState.mapperVisible || studioResult.studioState.activeTab !== 'refine'
       || studioResult.studioState.previewWidth < 900
       || studioResult.mapperStateCount !== 6 || !studioResult.mapperCanvasReady) {

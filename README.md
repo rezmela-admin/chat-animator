@@ -13,7 +13,7 @@ npm start
 
 Choose **System / shared app audio**, select the exact screen or app window to listen to, and click **Start listening**. The capture target must be playing audio. If Windows cannot expose its audio, switch to **Default audio input fallback** and use a microphone, Stereo Mix, or a configured virtual audio cable.
 
-Facial position, scale, and tuning settings save automatically. The explicit **Save facial fit** button is useful when you want confirmation. Personal settings are stored at `%APPDATA%\ChatAnimator\facial-fit.json`; the repository's `facial-fit.json` remains the clean default for a fresh installation.
+The main window is the playback view: Sensitivity, Smoothing, and Articulation save automatically as you adjust them. Facial placement, per-state sizing, and sprite cleanup are handled in Avatar Studio and saved with the active avatar. Personal settings are stored at `%APPDATA%\ChatAnimator\facial-fit.json`; the repository's `facial-fit.json` remains the clean default for a fresh installation.
 
 Each avatar also keeps its own feature positions and overall scale. Switching avatars therefore does not overwrite the carefully tuned geometry of another avatar. Audio-response controls remain shared so your preferred articulation settings carry across avatars.
 

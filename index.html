@@ -48,7 +48,7 @@
         <div class="face-wrap">
           <div class="avatar" aria-label="Sprite animated avatar">
             <img id="avatarBase" class="avatar-base" src="avatar/assets/base.jpg" alt="">
-            <div id="featureGroup" class="feature-group" tabindex="0" aria-label="Avatar features. Drag to reposition the selected feature, or use the arrow keys for precise movement.">
+            <div id="featureGroup" class="feature-group" aria-label="Avatar facial features. Placement is managed in Avatar Studio.">
               <div id="browsSprite" class="sprite brows-sprite"></div>
               <div id="eyesSprite" class="sprite eyes-sprite"></div>
               <div id="mouthSprite" class="sprite mouth-sprite"></div>
@@ -64,18 +64,11 @@
         </div>
       </section>
 
-      <section class="tuning" aria-label="Avatar tuning">
+      <section class="tuning" aria-label="Lip-sync response controls">
         <div><label for="sensitivity">Sensitivity <output id="sensitivityOut">1.00×</output></label><input id="sensitivity" type="range" min="0.25" max="6" step="0.05" value="1"></div>
         <div><label for="smoothing">Smoothing <output id="smoothingOut">0.45</output></label><input id="smoothing" type="range" min="0" max="0.98" step="0.01" value="0.45"></div>
         <div><label for="articulation">Articulation <output id="articulationOut">1.00×</output></label><input id="articulation" type="range" min="0.5" max="2.5" step="0.05" value="1"></div>
-        <div><label for="blinkRate">Blink rate <output id="blinkRateOut">5.4s</output></label><input id="blinkRate" type="range" min="2" max="12" step="0.1" value="5.4"></div>
-        <div><label for="scaleTarget">Scale</label><select id="scaleTarget"><option value="eyes">Eyes</option><option value="mouth">Mouth</option><option value="brows">Brows</option><option value="all">All features</option></select></div>
-        <div><label for="featureScaleX">Horizontal scale <output id="featureScaleXOut">1.00×</output></label><input id="featureScaleX" type="range" min="0.45" max="3" step="0.01" value="1"></div>
-        <div><label for="featureScaleY">Vertical scale <output id="featureScaleYOut">1.00×</output></label><input id="featureScaleY" type="range" min="0.45" max="3" step="0.01" value="1"></div>
-        <div><label for="dragTarget">Move</label><select id="dragTarget"><option value="eyes">Eyes only</option><option value="mouth">Mouth only</option><option value="brows">Brows only</option><option value="all">All features</option></select></div>
-        <div class="drag-help"><span>Feature position</span><strong>Choose a target, then drag it on the avatar</strong></div>
-        <div class="save-actions"><button id="saveLayout" class="primary" type="button">Save facial fit</button><button id="resetLayout" type="button">Reset fit</button><span id="saveStatus" role="status"></span></div>
-        <p>Sensitivity controls audio gain, Smoothing ranges from immediate at 0 to fluid at 0.98, and Articulation controls how subtly or emphatically the mouth moves. Feature scale and position remain independent of the audio response.</p>
+        <p>Use these three controls to tune the live audio response. Facial placement and per-state sizing are managed in Avatar Studio.</p>
       </section>
 
       <section class="avatar-studio-launch" aria-labelledby="avatarStudioLaunchTitle">
@@ -84,7 +77,10 @@
           <h2 id="avatarStudioLaunchTitle">Create and refine avatars in a focused workspace</h2>
           <p>Generation, sprite cleanup, facial-layer placement, and your avatar library now open in their own spacious window.</p>
         </div>
-        <button id="openAvatarStudio" class="primary" type="button">Open Avatar Studio</button>
+        <div class="avatar-studio-launch-actions">
+          <button id="openAvatarStudio" class="primary" type="button">Open Avatar Studio</button>
+          <span id="saveStatus" role="status" aria-live="polite"></span>
+        </div>
       </section>
 
       <details id="avatarCreator" class="avatar-creator" hidden>
