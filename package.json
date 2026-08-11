@@ -1,0 +1,25 @@
+{
+  "name": "chat-animator",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Windows-first audio-reactive avatar with optional OpenAI image generation",
+  "main": "main.js",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "check": "node scripts/check-project.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "smoke": "electron scripts/capture-avatar.cjs",
+    "smoke:main": "electron scripts/smoke-main.cjs",
+    "optimize-avatar": "python scripts/optimize-sprite-edges.py"
+  },
+  "devDependencies": {
+    "electron": "^43.3.0"
+  },
+  "dependencies": {
+    "openai": "^7.4.0",
+    "sharp": "^0.35.3"
+  }
+}

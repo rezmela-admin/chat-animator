@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: chat-avatar:; style-src 'self'; script-src 'self'; connect-src 'self'">
+    <title>Chat Animator</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <div>
+          <p class="eyebrow">OFFLINE AUDIO FACE</p>
+          <h1>Chat Animator</h1>
+          <p class="subtitle">Give your computer audio a simple, responsive face.</p>
+        </div>
+        <div class="header-actions">
+          <button id="cleanMode">Avatar-only mode</button>
+          <div id="status" class="status idle" role="status" aria-live="polite">READY</div>
+        </div>
+      </header>
+
+      <section class="controls" aria-label="Audio controls">
+        <div class="control-fields">
+          <label>
+            Audio source
+            <select id="source">
+              <option value="loopback">System / shared app audio</option>
+              <option value="input">Default audio input fallback</option>
+            </select>
+          </label>
+          <label id="captureSourceField">
+            Capture target
+            <select id="captureSource"><option value="">Loading available targets…</option></select>
+          </label>
+        </div>
+        <div class="control-actions" role="group" aria-label="Listening actions">
+          <button id="refreshSources" type="button">Refresh targets</button>
+          <button id="start" class="primary" type="button">Start listening</button>
+          <button id="stop" type="button" disabled>Stop</button>
+        </div>
+      </section>
+
+      <section class="stage">
+        <button id="exitCleanMode" aria-label="Show controls" title="Show controls">Exit</button>
+        <p id="avatarModeHint" aria-hidden="true">Drag to position · Scroll or use + / − to resize</p>
+        <div class="face-wrap">
+          <div class="avatar" aria-label="Sprite animated avatar">
+            <img id="avatarBase" class="avatar-base" src="avatar/assets/base.jpg" alt="">
+            <div id="featureGroup" class="feature-group" tabindex="0" aria-label="Avatar features. Drag to reposition the selected feature, or use the arrow keys for precise movement.">
+              <div id="browsSprite" class="sprite brows-sprite"></div>
+              <div id="eyesSprite" class="sprite eyes-sprite"></div>
+              <div id="mouthSprite" class="sprite mouth-sprite"></div>
+            </div>
+          </div>
+        </div>
+        <div class="meter-card">
+          <div class="meter-label"><span>INPUT LEVEL</span><span id="levelText">0%</span></div>
+          <div id="levelMeter" class="meter" role="progressbar" aria-label="Input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="levelBar"></div>
+          </div>
+          <p id="sourceLabel">Preparing capture sources…</p>
+        </div>
+      </section>
+
+      <section class="tuning" aria-label="Avatar tuning">
+        <div><label for="sensitivity">Sensitivity <output id="sensitivityOut">1.00×</output></label><input id="sensitivity" type="range" min="0.25" max="6" step="0.05" value="1"></div>
+        <div><label for="smoothing">Smoothing <output id="smoothingOut">0.45</output></label><input id="smoothing" type="range" min="0" max="0.98" step="0.01" value="0.45"></div>
+        <div><label for="articulation">Articulation <output id="articulationOut">1.00×</output></label><input id="articulation" type="range" min="0.5" max="2.5" step="0.05" value="1"></div>
+        <div><label for="blinkRate">Blink rate <output id="blinkRateOut">5.4s</output></label><input id="blinkRate" type="range" min="2" max="12" step="0.1" value="5.4"></div>
+        <div><label for="scaleTarget">Scale</label><select id="scaleTarget"><option value="eyes">Eyes</option><option value="mouth">Mouth</option><option value="brows">Brows</option><option value="all">All features</option></select></div>
+        <div><label for="featureScaleX">Horizontal scale <output id="featureScaleXOut">1.00×</output></label><input id="featureScaleX" type="range" min="0.45" max="3" step="0.01" value="1"></div>
+        <div><label for="featureScaleY">Vertical scale <output id="featureScaleYOut">1.00×</output></label><input id="featureScaleY" type="range" min="0.45" max="3" step="0.01" value="1"></div>
+        <div><label for="dragTarget">Move</label><select id="dragTarget"><option value="eyes">Eyes only</option><option value="mouth">Mouth only</option><option value="brows">Brows only</option><option value="all">All features</option></select></div>
+        <div class="drag-help"><span>Feature position</span><strong>Choose a target, then drag it on the avatar</strong></div>
+        <div class="save-actions"><button id="saveLayout" class="primary" type="button">Save facial fit</button><button id="resetLayout" type="button">Reset fit</button><span id="saveStatus" role="status"></span></div>
+        <p>Sensitivity controls audio gain, Smoothing ranges from immediate at 0 to fluid at 0.98, and Articulation controls how subtly or emphatically the mouth moves. Feature scale and position remain independent of the audio response.</p>
+      </section>
+
+      <section class="avatar-studio-launch" aria-labelledby="avatarStudioLaunchTitle">
+        <div class="avatar-studio-launch-copy">
+          <p class="eyebrow">AVATAR STUDIO</p>
+          <h2 id="avatarStudioLaunchTitle">Create and refine avatars in a focused workspace</h2>
+          <p>Generation, sprite cleanup, facial-layer placement, and your avatar library now open in their own spacious window.</p>
+        </div>
+        <button id="openAvatarStudio" class="primary" type="button">Open Avatar Studio</button>
+      </section>
+
+      <details id="avatarCreator" class="avatar-creator" hidden>
+        <summary>
+          <span>Create an avatar from a reference</span>
+          <small>OpenAI GPT Image 2 · desktop app only</small>
+        </summary>
+        <div class="creator-content">
+          <section class="creator-card" aria-labelledby="openAISettingsTitle">
+            <div class="creator-card-heading">
+              <div><p class="step-label">SETTINGS</p><h2 id="openAISettingsTitle">OpenAI connection</h2></div>
+              <span id="openAIKeyStatus" class="creator-status">Checking…</span>
+            </div>
+            <label for="openAIKey">API key</label>
+            <input id="openAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste an OpenAI API key">
+            <label class="checkbox-row"><input id="rememberOpenAIKey" type="checkbox" checked> Remember securely on this computer</label>
+            <div class="creator-actions">
+              <button id="saveOpenAIKey" class="primary" type="button">Save key</button>
+              <button id="testOpenAIKey" type="button">Check connection</button>
+              <button id="removeOpenAIKey" type="button">Remove key</button>
+            </div>
+            <p id="openAIKeyMessage" class="creator-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="creator-card" aria-labelledby="referenceTitle">
+            <div class="creator-card-heading">
+              <div><p class="step-label">REFERENCE</p><h2 id="referenceTitle">Choose the visual influence</h2></div>
+            </div>
+            <div id="referencePreviewWrap" class="reference-preview" hidden>
+              <img id="referencePreview" alt="Selected avatar reference preview">
+              <div><strong id="referenceName"></strong><span id="referenceDimensions"></span></div>
+            </div>
+            <div class="creator-actions">
+              <button id="selectAvatarReference" type="button">Choose reference image</button>
+              <button id="clearAvatarReference" type="button" hidden>Clear</button>
+            </div>
+            <label for="generatedAvatarName">Avatar name <span class="optional">optional</span></label>
+            <input id="generatedAvatarName" type="text" maxlength="80" placeholder="My avatar">
+            <label for="avatarGenerationQuality">Generation quality</label>
+            <select id="avatarGenerationQuality">
+              <option value="medium" selected>Standard</option>
+              <option value="high">Best quality</option>
+              <option value="low">Draft</option>
+            </select>
+            <label for="avatarGenerationRetries">Automatic repairs</label>
+            <select id="avatarGenerationRetries">
+              <option value="1" selected>Retry each rejected asset once</option>
+              <option value="2">Retry each rejected asset twice</option>
+              <option value="0">Do not retry rejected assets</option>
+            </select>
+            <p class="creator-message">Only the rejected eyes, eyebrows, or mouth asset is regenerated. Each repair is another billable image request.</p>
+            <p class="privacy-note">The reference is sent to OpenAI only to influence newly generated images. It is never included in the installed avatar and is cleared from the app after each attempt.</p>
+            <div class="creator-actions">
+              <button id="generateAvatar" class="primary" type="button" disabled>Create avatar</button>
+              <button id="cancelAvatarGeneration" type="button" hidden>Cancel</button>
+            </div>
+            <div id="generationProgressWrap" class="generation-progress" hidden>
+              <progress id="generationProgress" max="5" value="0"></progress>
+              <div class="generation-status-line">
+                <p id="generationStatus" role="status" aria-live="polite"></p>
+                <span id="generationElapsed">0:00</span>
+              </div>
+              <p class="generation-hint">OpenAI returns each render when it is complete, so a stage can remain on “Rendering” for a while even though the elapsed timer is moving.</p>
+              <ol id="generationStages" class="generation-stages" aria-label="Avatar generation stages">
+                <li data-generation-group="base"><span>Base portrait</span><strong>Waiting</strong></li>
+                <li data-generation-group="eyes"><span>Eyes</span><strong>Waiting</strong></li>
+                <li data-generation-group="brows"><span>Eyebrows</span><strong>Waiting</strong></li>
+                <li data-generation-group="mouth"><span>Mouth</span><strong>Waiting</strong></li>
+                <li data-generation-group="package"><span>Final checks</span><strong>Waiting</strong></li>
+              </ol>
+              <details class="generation-activity">
+                <summary>Generation activity</summary>
+                <ol id="generationActivity"></ol>
+              </details>
+            </div>
+          </section>
+
+          <section id="generatedResult" class="creator-card generated-result" aria-labelledby="generatedResultTitle" hidden>
+            <div class="creator-card-heading">
+              <div><p class="step-label">DRAFT</p><h2 id="generatedResultTitle">Generated avatar preview</h2></div>
+            </div>
+            <img id="generatedPreview" alt="Generated avatar preview">
+            <div class="creator-actions">
+              <button id="activateGeneratedAvatar" class="primary" type="button">Use suggested mapping</button>
+              <button id="editGeneratedMapping" type="button">Review sprite mapping</button>
+            </div>
+          </section>
+
+          <section id="spriteMapper" class="creator-card sprite-mapper" aria-labelledby="spriteMapperTitle" hidden>
+            <div class="creator-card-heading">
+              <div><p class="step-label">SPRITE MAPPING</p><h2 id="spriteMapperTitle">Review the generated facial states</h2></div>
+              <button id="closeSpriteMapper" type="button">Close</button>
+            </div>
+            <p id="spriteMapperMessage" class="creator-message" role="status" aria-live="polite">Automatic boxes are only suggestions. Adjust anything that does not isolate the intended feature.</p>
+            <div class="sprite-mapper-toolbar">
+              <label for="spriteMapperGroup">Feature sheet
+                <select id="spriteMapperGroup">
+                  <option value="eyes">Eyes</option>
+                  <option value="brows">Eyebrows</option>
+                  <option value="mouth">Mouth</option>
+                </select>
+              </label>
+              <label for="spriteMapperState">Mapped state
+                <select id="spriteMapperState"></select>
+              </label>
+              <div class="sprite-mapper-navigation">
+                <button id="previousSpriteState" type="button">Previous</button>
+                <button id="nextSpriteState" type="button">Next</button>
+              </div>
+            </div>
+            <div class="sprite-mapper-workspace">
+              <div class="sprite-sheet-editor">
+                <h3>Complete sprite sheet</h3>
+                <div class="sprite-sheet-tools">
+                  <label for="spriteSheetTool">Editing tool
+                    <select id="spriteSheetTool">
+                      <option value="crop">Map state box</option>
+                      <option value="erase">Soft delete brush</option>
+                    </select>
+                  </label>
+                  <div id="spriteBrushControls" class="sprite-brush-controls" hidden>
+                    <label for="spriteBrushSize">Brush size <output id="spriteBrushSizeOut">60 px</output>
+                      <input id="spriteBrushSize" type="range" min="8" max="240" step="2" value="60">
+                    </label>
+                    <label for="spriteBrushSoftness">Edge feather <output id="spriteBrushSoftnessOut">60%</output>
+                      <input id="spriteBrushSoftness" type="range" min="20" max="100" step="5" value="60">
+                    </label>
+                    <div class="sprite-tool-actions">
+                      <button id="undoSpriteErase" type="button" disabled>Undo erase</button>
+                      <button id="resetSpriteErase" type="button" disabled>Clear unsaved cleanup</button>
+                    </div>
+                  </div>
+                </div>
+                <canvas id="spriteSheetCanvas" width="420" height="752" tabindex="0" aria-label="Complete sprite sheet with an adjustable crop box"></canvas>
+                <p id="spriteSheetHelp">Drag inside the box to move it, drag the square handle to resize it, or drag elsewhere to draw a new box. Arrow keys move; Shift + arrows resize.</p>
+              </div>
+              <div class="sprite-mapper-preview">
+                <h3>Live avatar preview</h3>
+                <canvas id="spriteFacePreviewCanvas" width="640" height="360" aria-label="Live preview of the selected sprite on the generated avatar"></canvas>
+                <p>Drag the outlined feature directly on the avatar. Use the slider or mouse wheel over the preview to resize it.</p>
+                <div class="sprite-layer-controls">
+                  <label for="spriteLayerScale">Selected feature size <output id="spriteLayerScaleOut">1.00×</output>
+                    <input id="spriteLayerScale" type="range" min="0.4" max="2.5" step="0.01" value="1">
+                  </label>
+                  <button id="resetSpriteLayer" type="button">Reset position & size</button>
+                </div>
+                <p id="spriteLayerStatus" class="creator-message"></p>
+                <div class="crop-fields" aria-label="Selected crop coordinates">
+                  <label>X <input id="spriteCropX" type="number" min="0" step="1"></label>
+                  <label>Y <input id="spriteCropY" type="number" min="0" step="1"></label>
+                  <label>Width <input id="spriteCropWidth" type="number" min="1" step="1"></label>
+                  <label>Height <input id="spriteCropHeight" type="number" min="1" step="1"></label>
+                </div>
+                <p id="spriteCropStatus" class="creator-message"></p>
+                <div class="creator-actions">
+                  <button id="resetSpriteCrop" type="button">Reset suggestion</button>
+                  <button id="saveSpriteMapping" class="primary" type="button">Save mapping</button>
+                  <button id="saveAndUseMappedAvatar" type="button">Save and use avatar</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="creator-card avatar-library-card" aria-labelledby="avatarLibraryTitle">
+            <div class="creator-card-heading">
+              <div><p class="step-label">LIBRARY</p><h2 id="avatarLibraryTitle">Available avatars</h2></div>
+            </div>
+            <label for="avatarLibrary">Avatar</label>
+            <select id="avatarLibrary"><option value="bundled">Built-in avatar</option></select>
+            <div class="creator-actions">
+              <button id="activateLibraryAvatar" type="button">Use selected avatar</button>
+              <button id="editLibraryMapping" type="button" disabled>Review mapping</button>
+            </div>
+            <p id="avatarLibraryStatus" class="creator-message" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </details>
+    </main>
+    <script src="avatar/avatar-data.js"></script>
+    <script src="shared/fit-schema.js"></script>
+    <script src="src/fit-store.js"></script>
+    <script src="src/avatar-renderer.js"></script>
+    <script src="src/audio-analyzer.js"></script>
+    <script src="src/expression-controller.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

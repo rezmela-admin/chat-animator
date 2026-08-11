@@ -1,0 +1,1267 @@
+{
+  "format": "crefiya-avatar-package",
+  "version": 2,
+  "exportedAt": "2026-08-09T19:12:50.181Z",
+  "avatar": {
+    "generationBrief": {
+      "modelName": "Nano Banana Pro",
+      "backgroundDirection": "Cozy room with Tech and Art posters and artefacts.",
+      "referenceMaterials": [
+        {
+          "height": 1080,
+          "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/generation-reference-msm2lz07-17c4b23b.jpg",
+          "width": 1080,
+          "label": "char",
+          "id": "reference-msm2lzr8",
+          "role": "other",
+          "src": "assets/references/01-char.jpg"
+        }
+      ],
+      "creativeDirection": "Attractive Female podcaster with Caucasian features. Outfit is attention catching and colorful. "
+    },
+    "createdAt": 1786295919662,
+    "generationAnchor": {
+      "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/reference-msm2mpua-c8dd0814.jpg",
+      "src": "assets/generation-anchor.jpg",
+      "width": 2752,
+      "height": 1536
+    },
+    "assetPack": {
+      "brows": {
+        "src": "assets/brows.png",
+        "height": 2752,
+        "width": 1536,
+        "sprites": {
+          "asymmetricalLeftLift": {
+            "x": 77,
+            "width": 1382,
+            "height": 413,
+            "y": 1858
+          },
+          "neutral": {
+            "y": 23,
+            "height": 413,
+            "x": 77,
+            "width": 1382
+          },
+          "asymmetricalRightLift": {
+            "x": 77,
+            "width": 1382,
+            "y": 2316,
+            "height": 413
+          },
+          "strongLift": {
+            "width": 1382,
+            "height": 413,
+            "y": 940,
+            "x": 77
+          },
+          "slightLift": {
+            "height": 413,
+            "y": 482,
+            "width": 1382,
+            "x": 77
+          },
+          "slightInwardTension": {
+            "y": 1399,
+            "x": 77,
+            "height": 413,
+            "width": 1382
+          }
+        },
+        "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/brows-msm2ou5o-9b0919d8.png"
+      },
+      "mouth": {
+        "width": 1536,
+        "sprites": {
+          "wideEmphasisOpen": {
+            "x": 307,
+            "y": 1199,
+            "width": 922,
+            "height": 354
+          },
+          "smileBiased": {
+            "height": 354,
+            "x": 307,
+            "width": 922,
+            "y": 1985
+          },
+          "narrowTense": {
+            "y": 2379,
+            "height": 354,
+            "x": 307,
+            "width": 922
+          },
+          "slightOpen": {
+            "height": 354,
+            "y": 413,
+            "width": 922,
+            "x": 307
+          },
+          "neutralClosed": {
+            "y": 20,
+            "height": 354,
+            "x": 307,
+            "width": 922
+          },
+          "rounded": {
+            "x": 307,
+            "height": 354,
+            "width": 922,
+            "y": 1592
+          },
+          "mediumSpeakingOpen": {
+            "y": 806,
+            "width": 922,
+            "x": 307,
+            "height": 354
+          }
+        },
+        "src": "assets/mouth.png",
+        "height": 2752,
+        "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/mouth-msm2plng-88508232.png"
+      },
+      "layerStyles": {
+        "eyes": {
+          "blendMode": "normal"
+        },
+        "brows": {
+          "blendMode": "normal"
+        },
+        "mouth": {
+          "blendMode": "normal"
+        }
+      },
+      "eyes": {
+        "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/eyes-msm2o467-adda78ea.png",
+        "height": 2752,
+        "width": 1536,
+        "sprites": {
+          "fullyClosedBlink": {
+            "y": 1128,
+            "height": 495,
+            "width": 1382,
+            "x": 77
+          },
+          "softHalfBlink": {
+            "y": 578,
+            "x": 77,
+            "width": 1382,
+            "height": 495
+          },
+          "neutralOpen": {
+            "height": 495,
+            "y": 28,
+            "width": 1382,
+            "x": 77
+          },
+          "slightlyNarrowed": {
+            "x": 77,
+            "width": 1382,
+            "height": 495,
+            "y": 1679
+          },
+          "slightlyWidened": {
+            "y": 2229,
+            "width": 1382,
+            "height": 495,
+            "x": 77
+          }
+        },
+        "src": "assets/eyes.png"
+      },
+      "basePortrait": {
+        "width": 2752,
+        "height": 1536,
+        "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/base-msm2nfo4-9726f041.jpg",
+        "src": "assets/base.jpg"
+      },
+      "id": "avatar-msm2gwtq"
+    },
+    "layout": {
+      "base": {
+        "height": 1,
+        "y": 0,
+        "width": 1,
+        "x": 0
+      },
+      "mouth": {
+        "y": 0.525,
+        "width": 0.094,
+        "height": 0.06,
+        "x": 0.45
+      },
+      "brows": {
+        "y": 0.308,
+        "height": 0.058,
+        "width": 0.166,
+        "x": 0.416
+      },
+      "eyes": {
+        "y": 0.346,
+        "height": 0.094,
+        "width": 0.209,
+        "x": 0.396
+      }
+    },
+    "creationMode": "scratch",
+    "schemaVersion": 1,
+    "pickerVisibility": "visible",
+    "status": "published",
+    "id": "avatar-msm2gwtq",
+    "preparedLayers": [
+      "base",
+      "eyes",
+      "brows",
+      "mouth"
+    ],
+    "updatedAt": 1786297324243,
+    "published": {
+      "publishedAt": 1786297324243,
+      "revision": 5,
+      "definition": {
+        "id": "avatar-msm2gwtq",
+        "tuning": {
+          "layout": {
+            "brows": {
+              "states": {
+                "strongLift": {
+                  "height": 0.057999999999999996,
+                  "x": 0.4080692270370483,
+                  "width": 0.18318339923751298,
+                  "y": 0.25352992639681526
+                },
+                "slightLift": {
+                  "x": 0.4041038058649019,
+                  "width": 0.1897924576515373,
+                  "y": 0.25352986424141255,
+                  "height": 0.057999999999999996
+                },
+                "asymmetricalRightLift": {
+                  "width": 0.18979218012617266,
+                  "height": 0.057999999999999996,
+                  "x": 0.40410373648356074,
+                  "y": 0.24405669716383657
+                },
+                "slightInwardTension": {
+                  "x": 0.40542572855785264,
+                  "height": 0.057999999999999996,
+                  "y": 0.25352986424141255,
+                  "width": 0.18582689771670868
+                },
+                "neutral": {
+                  "y": 0.2535300507076206,
+                  "x": 0.40478216069731576,
+                  "height": 0.057999999999999996,
+                  "width": 0.1752525568932201
+                },
+                "asymmetricalLeftLift": {
+                  "height": 0.057999999999999996,
+                  "x": 0.40674737372543873,
+                  "width": 0.18714868164697707,
+                  "y": 0.25352986424141255
+                }
+              }
+            },
+            "mouth": {
+              "states": {
+                "smileBiased": {
+                  "y": 0.4539520238607132,
+                  "width": 0.07417303290195026,
+                  "x": 0.4605744102048297,
+                  "height": 0.06000000000000005
+                },
+                "narrowTense": {
+                  "x": 0.46521783930268423,
+                  "height": 0.07894608553354149,
+                  "y": 0.4515837165524686,
+                  "width": 0.07020761172980389
+                },
+                "mediumSpeakingOpen": {
+                  "y": 0.45632020685815256,
+                  "width": 0.07417331042731479,
+                  "height": 0.05999999999999989,
+                  "x": 0.46325255689322015
+                },
+                "rounded": {
+                  "height": 0.070158587769582,
+                  "y": 0.45105694578544725,
+                  "width": 0.05081667014382818,
+                  "x": 0.4745742714421474
+                },
+                "slightOpen": {
+                  "y": 0.45868863847720265,
+                  "width": 0.06888582779953534,
+                  "height": 0.05999999999999994,
+                  "x": 0.46586154592590334
+                },
+                "neutralClosed": {
+                  "width": 0.07813852345543781,
+                  "y": 0.4634250666274839,
+                  "height": 0.048158774235790014,
+                  "x": 0.4605744102048297
+                },
+                "wideEmphasisOpen": {
+                  "y": 0.45326654101330466,
+                  "height": 0.08358074738888249,
+                  "x": 0.46464356786053684,
+                  "width": 0.06942565917651139
+                }
+              }
+            },
+            "eyes": {
+              "default": {
+                "x": 0.402
+              },
+              "states": {
+                "slightlyNarrowed": {
+                  "y": 0.30810776677751456,
+                  "width": 0.13233590761236125,
+                  "x": 0.43372309185180674,
+                  "height": 0.058476011930356564
+                },
+                "neutralOpen": {
+                  "x": 0.42932171454892726,
+                  "height": 0.064,
+                  "y": 0.3004251287828866,
+                  "width": 0.13642572855785257
+                },
+                "fullyClosedBlink": {
+                  "y": 0.28968863847720255,
+                  "width": 0.12774737372543876,
+                  "height": 0.07600000000000001,
+                  "x": 0.4352871357210737
+                },
+                "slightlyWidened": {
+                  "y": 0.3033713386272333,
+                  "height": 0.06558087169968796,
+                  "width": 0.1349794060915568,
+                  "x": 0.42843553984268623
+                },
+                "softHalfBlink": {
+                  "y": 0.30589817154965726,
+                  "height": 0.064,
+                  "x": 0.4366089196513421,
+                  "width": 0.1330691576557071
+                }
+              }
+            }
+          },
+          "opacity": {
+            "eyes": 1
+          },
+          "sprites": {
+            "eyes": {
+              "states": {
+                "fullyClosedBlink": {
+                  "height": 351,
+                  "x": 82,
+                  "width": 1382,
+                  "y": 1182
+                },
+                "softHalfBlink": {
+                  "width": 1382,
+                  "y": 705,
+                  "height": 274,
+                  "x": 77
+                },
+                "neutralOpen": {
+                  "y": 153,
+                  "width": 1354,
+                  "x": 89,
+                  "height": 268
+                },
+                "slightlyNarrowed": {
+                  "width": 1382,
+                  "height": 247,
+                  "x": 77,
+                  "y": 1807
+                },
+                "slightlyWidened": {
+                  "height": 284,
+                  "width": 1382,
+                  "x": 77,
+                  "y": 2336
+                }
+              }
+            },
+            "mouth": {
+              "states": {
+                "wideEmphasisOpen": {
+                  "width": 444,
+                  "y": 1215,
+                  "height": 338,
+                  "x": 554
+                },
+                "smileBiased": {
+                  "y": 2051,
+                  "width": 534,
+                  "x": 500,
+                  "height": 247
+                },
+                "neutralClosed": {
+                  "height": 195,
+                  "x": 521,
+                  "width": 506,
+                  "y": 103
+                },
+                "narrowTense": {
+                  "height": 236,
+                  "width": 437,
+                  "y": 2447,
+                  "x": 557
+                },
+                "mediumSpeakingOpen": {
+                  "height": 315,
+                  "y": 837,
+                  "width": 438,
+                  "x": 556
+                },
+                "rounded": {
+                  "width": 294,
+                  "x": 627,
+                  "height": 318,
+                  "y": 1619
+                },
+                "slightOpen": {
+                  "width": 419,
+                  "x": 565,
+                  "height": 239,
+                  "y": 476
+                }
+              }
+            },
+            "brows": {
+              "states": {
+                "slightLift": {
+                  "x": 77,
+                  "height": 147,
+                  "width": 1382,
+                  "y": 586
+                },
+                "asymmetricalRightLift": {
+                  "y": 2382,
+                  "width": 1382,
+                  "x": 77,
+                  "height": 189
+                },
+                "slightInwardTension": {
+                  "height": 141,
+                  "y": 1506,
+                  "x": 77,
+                  "width": 1382
+                },
+                "asymmetricalLeftLift": {
+                  "x": 77,
+                  "y": 1922,
+                  "width": 1382,
+                  "height": 187
+                },
+                "strongLift": {
+                  "width": 1382,
+                  "y": 1003,
+                  "x": 77,
+                  "height": 156
+                },
+                "neutral": {
+                  "x": 77,
+                  "height": 172,
+                  "width": 1326,
+                  "y": 142
+                }
+              }
+            }
+          }
+        },
+        "previewSrc": "assets/generation-anchor.jpg",
+        "layout": {
+          "mouth": {
+            "x": 0.45,
+            "y": 0.525,
+            "width": 0.094,
+            "height": 0.06
+          },
+          "eyes": {
+            "height": 0.094,
+            "width": 0.209,
+            "x": 0.396,
+            "y": 0.346
+          },
+          "base": {
+            "width": 1,
+            "height": 1,
+            "y": 0,
+            "x": 0
+          },
+          "brows": {
+            "height": 0.058,
+            "x": 0.416,
+            "width": 0.166,
+            "y": 0.308
+          }
+        },
+        "name": "Cleo",
+        "assetPack": {
+          "basePortrait": {
+            "src": "assets/base.jpg",
+            "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/base-msm2nfo4-9726f041.jpg",
+            "width": 2752,
+            "height": 1536
+          },
+          "brows": {
+            "sprites": {
+              "strongLift": {
+                "x": 77,
+                "height": 413,
+                "width": 1382,
+                "y": 940
+              },
+              "asymmetricalRightLift": {
+                "y": 2316,
+                "height": 413,
+                "width": 1382,
+                "x": 77
+              },
+              "neutral": {
+                "x": 77,
+                "width": 1382,
+                "height": 413,
+                "y": 23
+              },
+              "slightLift": {
+                "height": 413,
+                "x": 77,
+                "y": 482,
+                "width": 1382
+              },
+              "asymmetricalLeftLift": {
+                "width": 1382,
+                "x": 77,
+                "height": 413,
+                "y": 1858
+              },
+              "slightInwardTension": {
+                "x": 77,
+                "height": 413,
+                "width": 1382,
+                "y": 1399
+              }
+            },
+            "src": "assets/brows.png",
+            "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/brows-msm2ou5o-9b0919d8.png",
+            "width": 1536,
+            "height": 2752
+          },
+          "id": "avatar-msm2gwtq",
+          "mouth": {
+            "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/mouth-msm2plng-88508232.png",
+            "src": "assets/mouth.png",
+            "width": 1536,
+            "height": 2752,
+            "sprites": {
+              "rounded": {
+                "y": 1592,
+                "height": 354,
+                "x": 307,
+                "width": 922
+              },
+              "wideEmphasisOpen": {
+                "y": 1199,
+                "x": 307,
+                "width": 922,
+                "height": 354
+              },
+              "neutralClosed": {
+                "x": 307,
+                "width": 922,
+                "height": 354,
+                "y": 20
+              },
+              "mediumSpeakingOpen": {
+                "x": 307,
+                "height": 354,
+                "y": 806,
+                "width": 922
+              },
+              "smileBiased": {
+                "y": 1985,
+                "width": 922,
+                "x": 307,
+                "height": 354
+              },
+              "slightOpen": {
+                "width": 922,
+                "x": 307,
+                "height": 354,
+                "y": 413
+              },
+              "narrowTense": {
+                "y": 2379,
+                "height": 354,
+                "width": 922,
+                "x": 307
+              }
+            }
+          },
+          "layerStyles": {
+            "mouth": {
+              "blendMode": "normal"
+            },
+            "eyes": {
+              "blendMode": "normal"
+            },
+            "brows": {
+              "blendMode": "normal"
+            }
+          },
+          "eyes": {
+            "src": "assets/eyes.png",
+            "width": 1536,
+            "height": 2752,
+            "sprites": {
+              "softHalfBlink": {
+                "height": 495,
+                "y": 578,
+                "width": 1382,
+                "x": 77
+              },
+              "neutralOpen": {
+                "y": 28,
+                "width": 1382,
+                "x": 77,
+                "height": 495
+              },
+              "fullyClosedBlink": {
+                "y": 1128,
+                "x": 77,
+                "width": 1382,
+                "height": 495
+              },
+              "slightlyNarrowed": {
+                "height": 495,
+                "x": 77,
+                "width": 1382,
+                "y": 1679
+              },
+              "slightlyWidened": {
+                "y": 2229,
+                "width": 1382,
+                "height": 495,
+                "x": 77
+              }
+            },
+            "storagePath": "users/9WlowzRg2xg3Xmfz5oSaiZzcyEK2/avatars/avatar-msm2gwtq/revision-1/eyes-msm2o467-adda78ea.png"
+          }
+        },
+        "description": "Female podcaster interested in Science, Tech and Art"
+      }
+    },
+    "name": "Cleo",
+    "previewSrc": "assets/generation-anchor.jpg",
+    "tuning": {
+      "layout": {
+        "eyes": {
+          "states": {
+            "slightlyNarrowed": {
+              "y": 0.30810776677751456,
+              "width": 0.13233590761236125,
+              "x": 0.43372309185180674,
+              "height": 0.058476011930356564
+            },
+            "softHalfBlink": {
+              "height": 0.064,
+              "y": 0.30589817154965726,
+              "x": 0.4366089196513421,
+              "width": 0.1330691576557071
+            },
+            "neutralOpen": {
+              "x": 0.42932171454892726,
+              "height": 0.064,
+              "width": 0.13642572855785257,
+              "y": 0.3004251287828866
+            },
+            "slightlyWidened": {
+              "y": 0.3033713386272333,
+              "height": 0.06558087169968796,
+              "width": 0.1349794060915568,
+              "x": 0.42843553984268623
+            },
+            "fullyClosedBlink": {
+              "height": 0.07600000000000001,
+              "width": 0.12774737372543876,
+              "y": 0.28968863847720255,
+              "x": 0.4352871357210737
+            }
+          },
+          "default": {
+            "x": 0.402
+          }
+        },
+        "brows": {
+          "states": {
+            "strongLift": {
+              "height": 0.057999999999999996,
+              "width": 0.18318339923751298,
+              "x": 0.4080692270370483,
+              "y": 0.25352992639681526
+            },
+            "asymmetricalRightLift": {
+              "y": 0.24405669716383657,
+              "height": 0.057999999999999996,
+              "width": 0.18979218012617266,
+              "x": 0.40410373648356074
+            },
+            "asymmetricalLeftLift": {
+              "y": 0.25352986424141255,
+              "width": 0.18714868164697707,
+              "height": 0.057999999999999996,
+              "x": 0.40674737372543873
+            },
+            "slightLift": {
+              "x": 0.4041038058649019,
+              "height": 0.057999999999999996,
+              "y": 0.25352986424141255,
+              "width": 0.1897924576515373
+            },
+            "neutral": {
+              "x": 0.40478216069731576,
+              "height": 0.057999999999999996,
+              "y": 0.2535300507076206,
+              "width": 0.1752525568932201
+            },
+            "slightInwardTension": {
+              "y": 0.25352986424141255,
+              "height": 0.057999999999999996,
+              "width": 0.18582689771670868,
+              "x": 0.40542572855785264
+            }
+          }
+        },
+        "mouth": {
+          "states": {
+            "wideEmphasisOpen": {
+              "width": 0.06942565917651139,
+              "height": 0.08358074738888249,
+              "y": 0.45326654101330466,
+              "x": 0.46464356786053684
+            },
+            "neutralClosed": {
+              "y": 0.4634250666274839,
+              "x": 0.4605744102048297,
+              "width": 0.07813852345543781,
+              "height": 0.048158774235790014
+            },
+            "slightOpen": {
+              "y": 0.45868863847720265,
+              "height": 0.05999999999999994,
+              "x": 0.46586154592590334,
+              "width": 0.06888582779953534
+            },
+            "mediumSpeakingOpen": {
+              "y": 0.45632020685815256,
+              "height": 0.05999999999999989,
+              "width": 0.07417331042731479,
+              "x": 0.46325255689322015
+            },
+            "rounded": {
+              "x": 0.4745742714421474,
+              "width": 0.05081667014382818,
+              "y": 0.45105694578544725,
+              "height": 0.070158587769582
+            },
+            "smileBiased": {
+              "y": 0.4539520238607132,
+              "width": 0.07417303290195026,
+              "x": 0.4605744102048297,
+              "height": 0.06000000000000005
+            },
+            "narrowTense": {
+              "y": 0.4515837165524686,
+              "width": 0.07020761172980389,
+              "height": 0.07894608553354149,
+              "x": 0.46521783930268423
+            }
+          }
+        }
+      },
+      "opacity": {
+        "eyes": 1
+      },
+      "sprites": {
+        "mouth": {
+          "states": {
+            "slightOpen": {
+              "height": 239,
+              "x": 565,
+              "width": 419,
+              "y": 476
+            },
+            "wideEmphasisOpen": {
+              "y": 1215,
+              "height": 338,
+              "x": 554,
+              "width": 444
+            },
+            "neutralClosed": {
+              "height": 195,
+              "x": 521,
+              "width": 506,
+              "y": 103
+            },
+            "rounded": {
+              "y": 1619,
+              "width": 294,
+              "height": 318,
+              "x": 627
+            },
+            "narrowTense": {
+              "x": 557,
+              "height": 236,
+              "y": 2447,
+              "width": 437
+            },
+            "mediumSpeakingOpen": {
+              "x": 556,
+              "height": 315,
+              "y": 837,
+              "width": 438
+            },
+            "smileBiased": {
+              "y": 2051,
+              "x": 500,
+              "width": 534,
+              "height": 247
+            }
+          }
+        },
+        "eyes": {
+          "states": {
+            "neutralOpen": {
+              "x": 89,
+              "width": 1354,
+              "y": 153,
+              "height": 268
+            },
+            "slightlyNarrowed": {
+              "x": 77,
+              "height": 247,
+              "width": 1382,
+              "y": 1807
+            },
+            "softHalfBlink": {
+              "y": 705,
+              "height": 274,
+              "x": 77,
+              "width": 1382
+            },
+            "slightlyWidened": {
+              "x": 77,
+              "height": 284,
+              "width": 1382,
+              "y": 2336
+            },
+            "fullyClosedBlink": {
+              "y": 1182,
+              "height": 351,
+              "width": 1382,
+              "x": 82
+            }
+          }
+        },
+        "brows": {
+          "states": {
+            "slightInwardTension": {
+              "height": 141,
+              "y": 1506,
+              "width": 1382,
+              "x": 77
+            },
+            "slightLift": {
+              "x": 77,
+              "y": 586,
+              "width": 1382,
+              "height": 147
+            },
+            "strongLift": {
+              "y": 1003,
+              "height": 156,
+              "x": 77,
+              "width": 1382
+            },
+            "asymmetricalLeftLift": {
+              "y": 1922,
+              "height": 187,
+              "width": 1382,
+              "x": 77
+            },
+            "asymmetricalRightLift": {
+              "x": 77,
+              "width": 1382,
+              "y": 2382,
+              "height": 189
+            },
+            "neutral": {
+              "width": 1326,
+              "x": 77,
+              "height": 172,
+              "y": 142
+            }
+          }
+        }
+      }
+    },
+    "revision": 5,
+    "description": "Female podcaster interested in Science, Tech and Art"
+  },
+  "render": {
+    "version": 1,
+    "coordinateSystem": "normalized-0-to-1",
+    "canvas": {
+      "width": 2752,
+      "height": 1536
+    },
+    "defaults": {
+      "eyeState": "neutralOpen",
+      "browState": "neutral",
+      "mouthState": "neutralClosed"
+    },
+    "base": {
+      "asset": {
+        "src": "assets/base.jpg",
+        "width": 2752,
+        "height": 1536
+      },
+      "layout": {
+        "height": 1,
+        "y": 0,
+        "width": 1,
+        "x": 0
+      }
+    },
+    "layers": {
+      "eyes": {
+        "asset": {
+          "src": "assets/eyes.png",
+          "width": 1536,
+          "height": 2752
+        },
+        "opacity": 1,
+        "blendMode": "normal",
+        "states": {
+          "neutralOpen": {
+            "layout": {
+              "x": 0.42932171454892726,
+              "y": 0.3004251287828866,
+              "width": 0.13642572855785257,
+              "height": 0.064
+            },
+            "sprite": {
+              "x": 89,
+              "y": 153,
+              "width": 1354,
+              "height": 268
+            }
+          },
+          "softHalfBlink": {
+            "layout": {
+              "x": 0.4366089196513421,
+              "y": 0.30589817154965726,
+              "width": 0.1330691576557071,
+              "height": 0.064
+            },
+            "sprite": {
+              "x": 77,
+              "y": 705,
+              "width": 1382,
+              "height": 274
+            }
+          },
+          "fullyClosedBlink": {
+            "layout": {
+              "x": 0.4352871357210737,
+              "y": 0.28968863847720255,
+              "width": 0.12774737372543876,
+              "height": 0.07600000000000001
+            },
+            "sprite": {
+              "x": 82,
+              "y": 1182,
+              "width": 1382,
+              "height": 351
+            }
+          },
+          "slightlyNarrowed": {
+            "layout": {
+              "x": 0.43372309185180674,
+              "y": 0.30810776677751456,
+              "width": 0.13233590761236125,
+              "height": 0.058476011930356564
+            },
+            "sprite": {
+              "x": 77,
+              "y": 1807,
+              "width": 1382,
+              "height": 247
+            }
+          },
+          "slightlyWidened": {
+            "layout": {
+              "x": 0.42843553984268623,
+              "y": 0.3033713386272333,
+              "width": 0.1349794060915568,
+              "height": 0.06558087169968796
+            },
+            "sprite": {
+              "x": 77,
+              "y": 2336,
+              "width": 1382,
+              "height": 284
+            }
+          }
+        }
+      },
+      "brows": {
+        "asset": {
+          "src": "assets/brows.png",
+          "width": 1536,
+          "height": 2752
+        },
+        "opacity": 0.92,
+        "blendMode": "normal",
+        "states": {
+          "neutral": {
+            "layout": {
+              "x": 0.40478216069731576,
+              "y": 0.2535300507076206,
+              "width": 0.1752525568932201,
+              "height": 0.057999999999999996
+            },
+            "sprite": {
+              "x": 77,
+              "y": 142,
+              "width": 1326,
+              "height": 172
+            }
+          },
+          "slightLift": {
+            "layout": {
+              "x": 0.4041038058649019,
+              "y": 0.25352986424141255,
+              "width": 0.1897924576515373,
+              "height": 0.057999999999999996
+            },
+            "sprite": {
+              "x": 77,
+              "y": 586,
+              "width": 1382,
+              "height": 147
+            }
+          },
+          "strongLift": {
+            "layout": {
+              "x": 0.4080692270370483,
+              "y": 0.25352992639681526,
+              "width": 0.18318339923751298,
+              "height": 0.057999999999999996
+            },
+            "sprite": {
+              "x": 77,
+              "y": 1003,
+              "width": 1382,
+              "height": 156
+            }
+          },
+          "slightInwardTension": {
+            "layout": {
+              "x": 0.40542572855785264,
+              "y": 0.25352986424141255,
+              "width": 0.18582689771670868,
+              "height": 0.057999999999999996
+            },
+            "sprite": {
+              "x": 77,
+              "y": 1506,
+              "width": 1382,
+              "height": 141
+            }
+          },
+          "asymmetricalLeftLift": {
+            "layout": {
+              "x": 0.40674737372543873,
+              "y": 0.25352986424141255,
+              "width": 0.18714868164697707,
+              "height": 0.057999999999999996
+            },
+            "sprite": {
+              "x": 77,
+              "y": 1922,
+              "width": 1382,
+              "height": 187
+            }
+          },
+          "asymmetricalRightLift": {
+            "layout": {
+              "x": 0.40410373648356074,
+              "y": 0.24405669716383657,
+              "width": 0.18979218012617266,
+              "height": 0.057999999999999996
+            },
+            "sprite": {
+              "x": 77,
+              "y": 2382,
+              "width": 1382,
+              "height": 189
+            }
+          }
+        }
+      },
+      "mouth": {
+        "asset": {
+          "src": "assets/mouth.png",
+          "width": 1536,
+          "height": 2752
+        },
+        "opacity": 0.95,
+        "blendMode": "normal",
+        "states": {
+          "neutralClosed": {
+            "layout": {
+              "x": 0.4605744102048297,
+              "y": 0.4634250666274839,
+              "width": 0.07813852345543781,
+              "height": 0.048158774235790014
+            },
+            "sprite": {
+              "x": 521,
+              "y": 103,
+              "width": 506,
+              "height": 195
+            }
+          },
+          "slightOpen": {
+            "layout": {
+              "x": 0.46586154592590334,
+              "y": 0.45868863847720265,
+              "width": 0.06888582779953534,
+              "height": 0.05999999999999994
+            },
+            "sprite": {
+              "x": 565,
+              "y": 476,
+              "width": 419,
+              "height": 239
+            }
+          },
+          "mediumSpeakingOpen": {
+            "layout": {
+              "x": 0.46325255689322015,
+              "y": 0.45632020685815256,
+              "width": 0.07417331042731479,
+              "height": 0.05999999999999989
+            },
+            "sprite": {
+              "x": 556,
+              "y": 837,
+              "width": 438,
+              "height": 315
+            }
+          },
+          "wideEmphasisOpen": {
+            "layout": {
+              "x": 0.46464356786053684,
+              "y": 0.45326654101330466,
+              "width": 0.06942565917651139,
+              "height": 0.08358074738888249
+            },
+            "sprite": {
+              "x": 554,
+              "y": 1215,
+              "width": 444,
+              "height": 338
+            }
+          },
+          "rounded": {
+            "layout": {
+              "x": 0.4745742714421474,
+              "y": 0.45105694578544725,
+              "width": 0.05081667014382818,
+              "height": 0.070158587769582
+            },
+            "sprite": {
+              "x": 627,
+              "y": 1619,
+              "width": 294,
+              "height": 318
+            }
+          },
+          "smileBiased": {
+            "layout": {
+              "x": 0.4605744102048297,
+              "y": 0.4539520238607132,
+              "width": 0.07417303290195026,
+              "height": 0.06000000000000005
+            },
+            "sprite": {
+              "x": 500,
+              "y": 2051,
+              "width": 534,
+              "height": 247
+            }
+          },
+          "narrowTense": {
+            "layout": {
+              "x": 0.46521783930268423,
+              "y": 0.4515837165524686,
+              "width": 0.07020761172980389,
+              "height": 0.07894608553354149
+            },
+            "sprite": {
+              "x": 557,
+              "y": 2447,
+              "width": 437,
+              "height": 236
+            }
+          }
+        }
+      }
+    }
+  },
+  "assets": [
+    {
+      "path": "assets/base.jpg",
+      "label": "base avatar image",
+      "width": 2752,
+      "height": 1536
+    },
+    {
+      "path": "assets/eyes.png",
+      "label": "eyes sprite sheet",
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "assets/brows.png",
+      "label": "brows sprite sheet",
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "assets/mouth.png",
+      "label": "mouth sprite sheet",
+      "width": 1536,
+      "height": 2752
+    },
+    {
+      "path": "assets/generation-anchor.jpg",
+      "label": "generation identity anchor",
+      "width": 2752,
+      "height": 1536
+    },
+    {
+      "path": "assets/references/01-char.jpg",
+      "label": "reference material 1",
+      "width": 1080,
+      "height": 1080
+    }
+  ]
+}

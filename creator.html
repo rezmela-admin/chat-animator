@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: chat-avatar:; style-src 'self'; script-src 'self'; connect-src 'self'">
+    <title>Avatar Studio · Chat Animator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="studio.css">
+  </head>
+  <body class="studio-body">
+    <main id="avatarCreator" class="studio-shell">
+      <header class="studio-header">
+        <div class="studio-brand">
+          <span class="studio-mark" aria-hidden="true">CA</span>
+          <div>
+            <p class="eyebrow">CHAT ANIMATOR</p>
+            <h1>Avatar Studio</h1>
+            <p>Generate, clean, position, and approve every facial layer in one focused workspace.</p>
+          </div>
+        </div>
+        <div class="studio-header-actions">
+          <span class="studio-window-label">Dedicated workspace</span>
+          <button id="closeAvatarStudio" type="button">Close studio</button>
+        </div>
+      </header>
+
+      <nav class="studio-tabs" role="tablist" aria-label="Avatar Studio sections">
+        <button id="studioTabCreate" class="studio-tab active" type="button" role="tab" aria-selected="true" aria-controls="studioPanelCreate" data-studio-tab="create">
+          <span>1</span><strong>Create</strong><small>Reference & generation</small>
+        </button>
+        <button id="studioTabRefine" class="studio-tab" type="button" role="tab" aria-selected="false" aria-controls="studioPanelRefine" data-studio-tab="refine">
+          <span>2</span><strong>Refine</strong><small>Sprites & placement</small>
+        </button>
+        <button id="studioTabLibrary" class="studio-tab" type="button" role="tab" aria-selected="false" aria-controls="studioPanelLibrary" data-studio-tab="library">
+          <span>3</span><strong>Library</strong><small>Choose active avatar</small>
+        </button>
+      </nav>
+
+      <section id="studioPanelCreate" class="studio-panel" role="tabpanel" aria-labelledby="studioTabCreate" data-studio-panel="create">
+        <div class="studio-panel-intro">
+          <div>
+            <p class="step-label">CREATE</p>
+            <h2>Turn one reference into an overlay-ready avatar</h2>
+          </div>
+          <p>The reference guides a completely new render. The base keeps the nose, face, hair, clothing, and background; only eyebrows, eyes, and mouth become separate animated layers.</p>
+        </div>
+
+        <div class="studio-create-grid">
+          <section class="creator-card studio-settings-card" aria-labelledby="openAISettingsTitle">
+            <div class="creator-card-heading">
+              <div><p class="step-label">CONNECTION</p><h2 id="openAISettingsTitle">OpenAI access</h2></div>
+              <span id="openAIKeyStatus" class="creator-status">Checking…</span>
+            </div>
+            <p class="studio-card-lead">Your key is used only for avatar generation and can be stored with Windows encryption.</p>
+            <label for="openAIKey">API key</label>
+            <input id="openAIKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste an OpenAI API key">
+            <label class="checkbox-row"><input id="rememberOpenAIKey" type="checkbox" checked> Remember securely on this computer</label>
+            <div class="creator-actions">
+              <button id="saveOpenAIKey" class="primary" type="button">Save key</button>
+              <button id="testOpenAIKey" type="button">Check connection</button>
+              <button id="removeOpenAIKey" type="button">Remove</button>
+            </div>
+            <p id="openAIKeyMessage" class="creator-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="creator-card studio-reference-card" aria-labelledby="referenceTitle">
+            <div class="creator-card-heading">
+              <div><p class="step-label">REFERENCE</p><h2 id="referenceTitle">Choose the visual influence</h2></div>
+              <span class="creator-status">Not reused</span>
+            </div>
+            <p class="studio-card-lead">The reference influences identity and style. Its pixels and background are never copied into the installed avatar.</p>
+            <div class="studio-reference-layout">
+              <div>
+                <div id="referencePreviewWrap" class="reference-preview studio-reference-preview" hidden>
+                  <img id="referencePreview" alt="Selected avatar reference preview">
+                  <div><strong id="referenceName"></strong><span id="referenceDimensions"></span></div>
+                </div>
+                <div id="referenceEmpty" class="studio-reference-empty">
+                  <strong>No reference selected</strong>
+                  <span>JPEG, PNG, or WebP · at least 256 × 256</span>
+                </div>
+                <div class="creator-actions">
+                  <button id="selectAvatarReference" type="button">Choose reference image</button>
+                  <button id="clearAvatarReference" type="button" hidden>Clear</button>
+                </div>
+              </div>
+              <div class="studio-generation-options">
+                <label for="generatedAvatarName">Avatar name <span class="optional">optional</span></label>
+                <input id="generatedAvatarName" type="text" maxlength="80" placeholder="My avatar">
+                <div class="studio-option-row">
+                  <label for="avatarGenerationQuality">Quality
+                    <select id="avatarGenerationQuality">
+                      <option value="medium" selected>Standard</option>
+                      <option value="high">Best quality</option>
+                      <option value="low">Draft</option>
+                    </select>
+                  </label>
+                  <label for="avatarGenerationRetries">Automatic repairs
+                    <select id="avatarGenerationRetries">
+                      <option value="1" selected>Retry once</option>
+                      <option value="2">Retry twice</option>
+                      <option value="0">No retries</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="privacy-note">Only a rejected facial asset is retried. Each repair is another billable image request.</p>
+                <div class="creator-actions studio-generate-actions">
+                  <button id="generateAvatar" class="primary" type="button" disabled>Create avatar</button>
+                  <button id="cancelAvatarGeneration" type="button" hidden>Cancel after current request</button>
+                </div>
+              </div>
+            </div>
+            <div id="generationProgressWrap" class="generation-progress studio-generation-progress" hidden>
+              <progress id="generationProgress" max="5" value="0"></progress>
+              <div class="generation-status-line">
+                <p id="generationStatus" role="status" aria-live="polite"></p>
+                <span id="generationElapsed">0:00</span>
+              </div>
+              <p class="generation-hint">The elapsed timer continues while OpenAI finishes a render. Completed assets are kept if another group needs repair.</p>
+              <ol id="generationStages" class="generation-stages" aria-label="Avatar generation stages">
+                <li data-generation-group="base"><span>Base + nose</span><strong>Waiting</strong></li>
+                <li data-generation-group="eyes"><span>Eyes</span><strong>Waiting</strong></li>
+                <li data-generation-group="brows"><span>Eyebrows</span><strong>Waiting</strong></li>
+                <li data-generation-group="mouth"><span>Mouth</span><strong>Waiting</strong></li>
+                <li data-generation-group="package"><span>Final checks</span><strong>Waiting</strong></li>
+              </ol>
+              <details class="generation-activity">
+                <summary>Detailed generation activity</summary>
+                <ol id="generationActivity"></ol>
+              </details>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="studioPanelRefine" class="studio-panel" role="tabpanel" aria-labelledby="studioTabRefine" data-studio-panel="refine" hidden>
+        <div class="studio-panel-intro">
+          <div>
+            <p class="step-label">REFINE</p>
+            <h2>Clean sprites and place facial layers precisely</h2>
+          </div>
+          <p>The large preview is the source of truth. Map one facial state at a time, softly erase unwanted artifacts, then drag and scale the selected layer directly on the face.</p>
+        </div>
+
+        <section id="generatedResult" class="creator-card generated-result studio-generated-result" aria-labelledby="generatedResultTitle" hidden>
+          <div class="generated-result-layout">
+            <img id="generatedPreview" alt="Generated avatar preview">
+            <div>
+              <p class="step-label">NEW DRAFT</p>
+              <h2 id="generatedResultTitle">Generated avatar ready for review</h2>
+              <p>Open the full mapping workspace below, or accept the automatic crop suggestions immediately.</p>
+              <div class="creator-actions">
+                <button id="editGeneratedMapping" class="primary" type="button">Review sprite mapping</button>
+                <button id="activateGeneratedAvatar" type="button">Use suggested mapping</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="refineEmpty" class="studio-empty-state">
+          <span aria-hidden="true">✦</span>
+          <h3>No avatar is open for refinement</h3>
+          <p>Generate a new avatar in Create, or open an existing generated avatar from Library.</p>
+          <div class="creator-actions">
+            <button type="button" data-go-studio-tab="create">Go to Create</button>
+            <button type="button" data-go-studio-tab="library">Open Library</button>
+          </div>
+        </section>
+
+        <section id="spriteMapper" class="creator-card sprite-mapper studio-mapper" aria-labelledby="spriteMapperTitle" hidden>
+          <div class="creator-card-heading studio-mapper-heading">
+            <div><p class="step-label">SPRITE MAPPING</p><h2 id="spriteMapperTitle">Review every facial state</h2></div>
+            <button id="closeSpriteMapper" type="button">Close editor</button>
+          </div>
+          <p id="spriteMapperMessage" class="creator-message" role="status" aria-live="polite">Automatic boxes are only suggestions. Adjust anything that does not isolate the intended feature.</p>
+          <div class="sprite-mapper-toolbar">
+            <label for="spriteMapperGroup">Feature layer
+              <select id="spriteMapperGroup">
+                <option value="eyes">Eyes</option>
+                <option value="brows">Eyebrows</option>
+                <option value="mouth">Mouth</option>
+              </select>
+            </label>
+            <label for="spriteMapperState">Facial state
+              <select id="spriteMapperState"></select>
+            </label>
+            <div class="sprite-mapper-navigation">
+              <button id="previousSpriteState" type="button">Previous</button>
+              <button id="nextSpriteState" type="button">Next</button>
+            </div>
+          </div>
+          <div class="sprite-mapper-workspace studio-mapper-workspace">
+            <div class="sprite-sheet-editor studio-sheet-pane">
+              <div class="studio-pane-title"><h3>Complete sprite sheet</h3><span>Source cleanup</span></div>
+              <div class="sprite-sheet-tools">
+                <label for="spriteSheetTool">Editing tool
+                  <select id="spriteSheetTool">
+                    <option value="crop">Map state box</option>
+                    <option value="erase">Soft delete brush</option>
+                  </select>
+                </label>
+                <div id="spriteBrushControls" class="sprite-brush-controls" hidden>
+                  <label for="spriteBrushSize">Brush size <output id="spriteBrushSizeOut">60 px</output>
+                    <input id="spriteBrushSize" type="range" min="8" max="240" step="2" value="60">
+                  </label>
+                  <label for="spriteBrushSoftness">Edge feather <output id="spriteBrushSoftnessOut">60%</output>
+                    <input id="spriteBrushSoftness" type="range" min="20" max="100" step="5" value="60">
+                  </label>
+                  <div class="sprite-tool-actions">
+                    <button id="undoSpriteErase" type="button" disabled>Undo erase</button>
+                    <button id="resetSpriteErase" type="button" disabled>Clear unsaved cleanup</button>
+                  </div>
+                </div>
+              </div>
+              <div class="studio-sheet-scroll">
+                <canvas id="spriteSheetCanvas" width="600" height="1075" tabindex="0" aria-label="Complete sprite sheet with an adjustable crop box"></canvas>
+              </div>
+              <p id="spriteSheetHelp">Drag inside the box to move it, drag the square handle to resize it, or drag elsewhere to draw a new box. Arrow keys move; Shift + arrows resize.</p>
+            </div>
+
+            <div class="sprite-mapper-preview studio-preview-pane">
+              <div class="studio-pane-title"><h3>Live avatar preview</h3><span>Drag selected layer on the face</span></div>
+              <canvas id="spriteFacePreviewCanvas" width="960" height="536" aria-label="Large live preview of the selected sprite on the generated avatar"></canvas>
+              <div class="studio-preview-instructions">
+                <strong>Direct manipulation</strong>
+                <span>Drag the outlined feature to position it. Each facial state keeps its own position and magnification.</span>
+              </div>
+              <div class="sprite-layer-controls">
+                <label for="spriteLayerScale">Selected state size <output id="spriteLayerScaleOut">1.00×</output>
+                  <input id="spriteLayerScale" type="range" min="0.4" max="2.5" step="0.01" value="1">
+                </label>
+                <button id="resetSpriteLayer" type="button">Reset position & size</button>
+              </div>
+              <p id="spriteLayerStatus" class="creator-message"></p>
+              <div class="crop-fields" aria-label="Selected crop coordinates">
+                <label>X <input id="spriteCropX" type="number" min="0" step="1"></label>
+                <label>Y <input id="spriteCropY" type="number" min="0" step="1"></label>
+                <label>Width <input id="spriteCropWidth" type="number" min="1" step="1"></label>
+                <label>Height <input id="spriteCropHeight" type="number" min="1" step="1"></label>
+              </div>
+              <p id="spriteCropStatus" class="creator-message"></p>
+              <div class="creator-actions studio-save-mapping-actions">
+                <button id="resetSpriteCrop" type="button">Reset crop suggestion</button>
+                <button id="saveSpriteMapping" type="button">Save mapping</button>
+                <button id="saveAndUseMappedAvatar" class="primary" type="button">Save & use avatar</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="studioPanelLibrary" class="studio-panel" role="tabpanel" aria-labelledby="studioTabLibrary" data-studio-panel="library" hidden>
+        <div class="studio-panel-intro">
+          <div>
+            <p class="step-label">LIBRARY</p>
+            <h2>Choose the avatar Chat Animator should use</h2>
+          </div>
+          <p>Generated avatars remain editable. Open any one in the Refine workspace to adjust crops, clean pixels, or change feature placement.</p>
+        </div>
+        <section class="creator-card avatar-library-card studio-library-card" aria-labelledby="avatarLibraryTitle">
+          <div class="creator-card-heading">
+            <div><p class="step-label">AVAILABLE AVATARS</p><h2 id="avatarLibraryTitle">Avatar library</h2></div>
+          </div>
+          <label for="avatarLibrary">Avatar</label>
+          <select id="avatarLibrary"><option value="bundled">Built-in avatar</option></select>
+          <div class="creator-actions studio-library-actions">
+            <button id="activateLibraryAvatar" class="primary" type="button">Use selected avatar</button>
+            <button id="editLibraryMapping" type="button" disabled>Open in Refine</button>
+          </div>
+          <p id="avatarLibraryStatus" class="creator-message" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+    </main>
+    <script src="src/sprite-mapper.js"></script>
+    <script src="src/avatar-generator-view.js"></script>
+    <script src="src/avatar-studio-app.js"></script>
+  </body>
+</html>

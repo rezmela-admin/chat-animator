@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "avatarId": "avatar-msm2gwtq",
+  "offsets": {
+    "eyes": {
+      "x": 0,
+      "y": 0
+    },
+    "mouth": {
+      "x": 0,
+      "y": 0
+    },
+    "brows": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "featureScales": {
+    "eyes": {
+      "x": 1,
+      "y": 1
+    },
+    "mouth": {
+      "x": 1,
+      "y": 1
+    },
+    "brows": {
+      "x": 1,
+      "y": 1
+    }
+  },
+  "avatarView": {
+    "x": 0,
+    "y": 0,
+    "scale": 1
+  },
+  "settings": {
+    "sensitivity": "1",
+    "smoothing": "0.45",
+    "articulation": "1",
+    "blinkRate": "2",
+    "source": "loopback",
+    "scaleTarget": "eyes",
+    "dragTarget": "eyes"
+  }
+}
