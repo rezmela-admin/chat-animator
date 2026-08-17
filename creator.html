@@ -198,6 +198,7 @@
                   <select id="spriteSheetTool">
                     <option value="crop">Map state box</option>
                     <option value="erase">Soft delete brush</option>
+                    <option value="reveal">Soft reveal brush</option>
                   </select>
                 </label>
                 <div id="spriteBrushControls" class="sprite-brush-controls" hidden>
@@ -208,8 +209,8 @@
                     <input id="spriteBrushSoftness" type="range" min="20" max="100" step="5" value="60">
                   </label>
                   <div class="sprite-tool-actions">
-                    <button id="undoSpriteErase" type="button" disabled>Undo erase</button>
-                    <button id="resetSpriteErase" type="button" disabled>Clear unsaved cleanup</button>
+                    <button id="undoSpriteErase" type="button" disabled>Undo brush stroke</button>
+                    <button id="resetSpriteErase" type="button" disabled>Clear unsaved brush strokes</button>
                   </div>
                 </div>
               </div>

@@ -360,10 +360,14 @@ function eraseDab(mask, width, height, centerX, centerY, radius, softness) {
       let strength = 1;
       if (distance > innerRadius) {
         const progress = clamp((radius - distance) / featherWidth, 0, 1);
-        strength = progress * progress * (3 - (2 * progress));
+        // A steeper high-softness falloff makes the feather visibly fade instead of
+        // looking like a mostly solid brush with a thin transparent rim.
+        strength = progress ** (1 + (softness * 2));
       }
       const index = (y * width) + x;
-      mask[index] = Math.max(mask[index], Math.round(strength * 255));
+      // Canvas destination-out compositing accumulates when soft dabs overlap.
+      // Compose the same way here so the saved PNG matches the live editor.
+      mask[index] = Math.round(255 * (1 - ((1 - (mask[index] / 255)) * (1 - strength))));
     }
   }
 }
@@ -431,6 +435,77 @@ async function applyEraseStrokes({ directory, edits }) {
     await Promise.all(staged.map(file => fs.rm(file.temporaryPath, { force: true })));
     throw error;
   }
+}
+
+async function applyCleanupStrokes({ directory, edits }) {
+  const validated = validateCleanupEdits(edits);
+  const staged = [];
+  try {
+    for (const kind of Object.keys(AVATAR_STATES)) {
+      const strokes = validated[kind];
+      if (!strokes?.length) continue;
+      const filePath = path.join(directory, 'assets', `${kind}.png`);
+      const sourcePath = path.join(directory, 'assets', `${kind}-source.png`);
+      try { await fs.access(sourcePath); }
+      catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        await fs.copyFile(filePath, sourcePath);
+      }
+      const [{ data, info }, { data: source }] = await Promise.all([
+        sharp(filePath, { failOn: 'error' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
+        sharp(sourcePath, { failOn: 'error' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+      ]);
+      if (info.width !== SHEET_SIZE.width || info.height !== SHEET_SIZE.height || info.channels !== 4
+        || source.length !== data.length) throw new Error(`The ${kind} sprite sheet dimensions changed unexpectedly.`);
+      for (const stroke of strokes) {
+        const mask = new Uint8Array(info.width * info.height);
+        paintEraseStroke(mask, info.width, info.height, stroke);
+        for (let index = 0; index < mask.length; index += 1) {
+          const strength = mask[index] / 255;
+          if (!strength) continue;
+          const offset = index * 4;
+          if (stroke.mode !== 'reveal') {
+            data[offset + 3] = Math.round(data[offset + 3] * (1 - strength));
+            continue;
+          }
+          const sourceAlpha = (source[offset + 3] / 255) * strength;
+          const destinationAlpha = data[offset + 3] / 255;
+          const alpha = sourceAlpha + (destinationAlpha * (1 - sourceAlpha));
+          if (!alpha) continue;
+          for (let channel = 0; channel < 3; channel += 1) {
+            data[offset + channel] = Math.round(((source[offset + channel] * sourceAlpha)
+              + (data[offset + channel] * destinationAlpha * (1 - sourceAlpha))) / alpha);
+          }
+          data[offset + 3] = Math.round(alpha * 255);
+        }
+      }
+      const temporaryPath = `${filePath}.${process.pid}.cleanup.tmp`;
+      await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+        .png({ compressionLevel: 9, adaptiveFiltering: true })
+        .toFile(temporaryPath);
+      staged.push({ filePath, temporaryPath });
+    }
+    for (const file of staged) await fs.rename(file.temporaryPath, file.filePath);
+  } catch (error) {
+    await Promise.all(staged.map(file => fs.rm(file.temporaryPath, { force: true })));
+    throw error;
+  }
+}
+
+function validateCleanupEdits(edits) {
+  if (edits === undefined || edits === null) return {};
+  if (!edits || typeof edits !== 'object' || Array.isArray(edits)) throw new Error('Sprite cleanup data is invalid.');
+  const validated = {};
+  for (const kind of Object.keys(AVATAR_STATES)) {
+    const strokes = edits[kind] || [];
+    if (!Array.isArray(strokes)) throw new Error(`The ${kind} cleanup strokes are invalid.`);
+    const normalized = validateEraseEdits({ [kind]: strokes })[kind];
+    validated[kind] = normalized.map((stroke, index) => ({
+      ...stroke,
+      mode: strokes[index]?.mode === 'reveal' ? 'reveal' : 'erase'
+    }));
+  }
+  return validated;
 }
 
 async function processSpriteSheet(input, destination, kind, { allowManualMapping = false } = {}) {
@@ -504,12 +579,14 @@ async function imageMetadata(filePath) {
 module.exports = {
   MAXIMUM_REFERENCE_BYTES,
   applyEraseStrokes,
+  applyCleanupStrokes,
   analyzeStateCrops,
   chromaToRgba,
   createCompositePreview,
   imageMetadata,
   normalizeReference,
   processSpriteSheet,
+  validateCleanupEdits,
   stateCrops,
   validateEraseEdits,
   writeBasePortrait

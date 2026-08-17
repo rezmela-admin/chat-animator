@@ -237,7 +237,9 @@ function registerIpcHandlers() {
       || Buffer.byteLength(JSON.stringify(input), 'utf8') > maximumMappingPayloadBytes) {
       throw new Error('Invalid sprite mapping.');
     }
-    const eraseEdits = avatarImageProcessor.validateEraseEdits(input.eraseStrokes);
+    const cleanupEdits = input.cleanupStrokes !== undefined
+      ? avatarImageProcessor.validateCleanupEdits(input.cleanupStrokes)
+      : avatarImageProcessor.validateEraseEdits(input.eraseStrokes);
     const descriptor = await avatarLibrary.updateMapping(
       input.id,
       input.sprites,
@@ -245,10 +247,15 @@ function registerIpcHandlers() {
       input.stateLayouts,
       input.stateScales
     );
-    await avatarImageProcessor.applyEraseStrokes({
+    await (input.cleanupStrokes !== undefined
+      ? avatarImageProcessor.applyCleanupStrokes({
+        directory: avatarLibrary.directory(descriptor.id),
+        edits: cleanupEdits
+      })
+      : avatarImageProcessor.applyEraseStrokes({
       directory: avatarLibrary.directory(descriptor.id),
-      edits: eraseEdits
-    });
+      edits: cleanupEdits
+    }));
     await avatarImageProcessor.createCompositePreview({
       directory: avatarLibrary.directory(descriptor.id),
       manifest: descriptor.manifest,

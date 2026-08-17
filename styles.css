@@ -766,7 +766,7 @@ input {
   touch-action: none;
 }
 
-.sprite-sheet-editor canvas.erase-mode {
+.sprite-sheet-editor canvas.brush-mode {
   cursor: none;
 }
 

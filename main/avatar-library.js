@@ -14,6 +14,9 @@ const ALLOWED_ASSETS = new Set([
   'assets/eyes.png',
   'assets/brows.png',
   'assets/mouth.png',
+  'assets/eyes-source.png',
+  'assets/brows-source.png',
+  'assets/mouth-source.png',
   'preview.jpg'
 ]);
 

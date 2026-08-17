@@ -7,6 +7,7 @@ const sharp = require('sharp');
 const { AVATAR_STATES, createGeneratedManifest } = require('../shared/avatar-schema');
 const {
   applyEraseStrokes,
+  applyCleanupStrokes,
   analyzeStateCrops,
   chromaToRgba,
   createCompositePreview,
@@ -144,6 +145,27 @@ test('soft erase cleanup removes the center and feathers the sprite edge', async
   assert.equal(alphaAt(100, 100), 0);
   assert.ok(alphaAt(136, 100) > 0 && alphaAt(136, 100) < 255);
   assert.equal(alphaAt(150, 100), 255);
+});
+
+test('reveal cleanup restores pixels from a retained source sheet and keeps the baked final', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'chat-animator-reveal-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const assets = path.join(directory, 'assets');
+  await fs.mkdir(assets);
+  const sheetPath = path.join(assets, 'eyes.png');
+  await sharp({ create: { width: 1536, height: 2752, channels: 4, background: '#ff5078ff' } })
+    .png()
+    .toFile(sheetPath);
+  const erase = { radius: 40, softness: 0.6, points: [{ x: 100, y: 100 }], mode: 'erase' };
+  await applyCleanupStrokes({ directory, edits: { eyes: [erase] } });
+  assert.equal((await sharp(sheetPath).ensureAlpha().raw().toBuffer())[(((100 * 1536) + 100) * 4) + 3], 0);
+  await applyCleanupStrokes({
+    directory,
+    edits: { eyes: [{ ...erase, mode: 'reveal' }] }
+  });
+  const restored = await sharp(sheetPath).ensureAlpha().raw().toBuffer();
+  assert.equal(restored[(((100 * 1536) + 100) * 4) + 3], 255);
+  await fs.access(path.join(assets, 'eyes-source.png'));
 });
 
 test('composite preview renders generated neutral sprites over the featureless base', async () => {

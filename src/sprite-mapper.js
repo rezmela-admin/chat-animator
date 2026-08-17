@@ -38,6 +38,13 @@
   });
   const clone = value => JSON.parse(JSON.stringify(value));
   const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
+  const addFeatherStops = (gradient, softness) => {
+    const exponent = 1 + (clamp(softness, 0, 1) * 2);
+    for (const stop of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
+      const alpha = (1 - stop) ** exponent;
+      gradient.addColorStop(stop, `rgba(0, 0, 0, ${alpha})`);
+    }
+  };
   const definitionFrom = manifest => manifest?.avatar?.published?.definition
     || manifest?.avatar?.published
     || manifest?.avatar;
@@ -68,8 +75,9 @@
       this.layerScaleByState = null;
       this.scaleSuggestions = null;
       this.images = {};
+      this.sourceImages = {};
       this.sheetCanvases = {};
-      this.eraseStrokes = { eyes: [], brows: [], mouth: [] };
+      this.cleanupStrokes = { eyes: [], brows: [], mouth: [] };
       this.group = 'eyes';
       this.stateByGroup = { ...NEUTRAL };
       this.drag = null;
@@ -164,7 +172,7 @@
       const context = canvas.getContext('2d');
       context.drawImage(image, 0, 0);
       this.sheetCanvases[kind] = canvas;
-      for (const stroke of this.eraseStrokes[kind]) this.applyEraseStroke(kind, stroke);
+      for (const stroke of this.cleanupStrokes[kind]) this.applyCleanupStroke(kind, stroke);
     }
 
     async loadAssets() {
@@ -176,6 +184,11 @@
         loadImage(this.assetUrl(assets.mouth.src))
       ]);
       this.images = { base, eyes, brows, mouth };
+      const sourceImages = await Promise.all(Object.keys(STATES).map(async kind => {
+        try { return await loadImage(this.assetUrl(`assets/${kind}-source.png`)); }
+        catch { return this.images[kind]; }
+      }));
+      this.sourceImages = Object.fromEntries(Object.keys(STATES).map((kind, index) => [kind, sourceImages[index]]));
       this.sheetCanvases = {};
       for (const kind of Object.keys(STATES)) this.rebuildSheetCanvas(kind);
     }
@@ -194,7 +207,7 @@
       ]));
       this.suggestions = clone(this.mapping);
       this.initializeLayouts();
-      this.eraseStrokes = { eyes: [], brows: [], mouth: [] };
+      this.cleanupStrokes = { eyes: [], brows: [], mouth: [] };
       const firstWarning = descriptor.mappingWarnings?.[0];
       this.group = firstWarning?.kind && STATES[firstWarning.kind] ? firstWarning.kind : 'eyes';
       if (firstWarning?.state && STATES[this.group].includes(firstWarning.state)) {
@@ -223,7 +236,7 @@
     }
 
     hasPendingChanges() {
-      return Object.values(this.eraseStrokes).some(strokes => strokes.length > 0)
+      return Object.values(this.cleanupStrokes).some(strokes => strokes.length > 0)
         || JSON.stringify(this.mapping) !== JSON.stringify(this.suggestions)
         || JSON.stringify(this.layout) !== JSON.stringify(this.layoutSuggestions);
     }
@@ -247,16 +260,19 @@
     }
 
     syncToolControls() {
-      const eraseMode = this.elements.sheetTool.value === 'erase';
-      const strokes = this.eraseStrokes[this.group] || [];
-      this.elements.brushControls.hidden = !eraseMode;
-      this.elements.sheetCanvas.classList.toggle('erase-mode', eraseMode);
+      const brushMode = this.elements.sheetTool.value !== 'crop';
+      const mode = this.elements.sheetTool.value;
+      const strokes = this.cleanupStrokes[this.group] || [];
+      this.elements.brushControls.hidden = !brushMode;
+      this.elements.sheetCanvas.classList.toggle('brush-mode', brushMode);
       this.elements.brushSizeOut.textContent = `${this.elements.brushSize.value} px`;
       this.elements.brushSoftnessOut.textContent = `${this.elements.brushSoftness.value}%`;
       this.elements.undoErase.disabled = strokes.length === 0;
       this.elements.resetErase.disabled = strokes.length === 0;
-      this.elements.sheetHelp.textContent = eraseMode
-        ? 'Paint over unwanted labels, borders, or fragments. The brush removes pixels with a feathered edge; cleanup affects the complete sheet.'
+      this.elements.sheetHelp.textContent = mode === 'erase'
+        ? 'Paint over unwanted labels, borders, or fragments. The soft delete brush fades pixels out on the complete sheet.'
+        : mode === 'reveal'
+          ? 'Paint to softly restore pixels from the saved source sheet. Save creates a final transparent PNG while retaining that source for later edits.'
         : 'Drag inside the box to move it, drag the square handle to resize it, or drag elsewhere to draw a new box. Arrow keys move; Shift + arrows resize.';
     }
 
@@ -266,8 +282,7 @@
       const context = canvas.getContext('2d');
       const innerRadius = Math.max(0, radius * (1 - softness));
       const gradient = context.createRadialGradient(x, y, innerRadius, x, y, radius);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 1)');
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      addFeatherStops(gradient, softness);
       context.save();
       context.globalCompositeOperation = 'destination-out';
       context.fillStyle = gradient;
@@ -303,6 +318,47 @@
         this.applyEraseSegment(kind, previous, point, stroke.radius, stroke.softness);
         previous = point;
       }
+    }
+
+    applyRevealDab(kind, x, y, radius, softness) {
+      const canvas = this.sheetCanvases[kind];
+      const source = this.sourceImages[kind];
+      if (!canvas || !source) return;
+      const size = Math.ceil(radius * 2);
+      const stamp = document.createElement('canvas');
+      stamp.width = size;
+      stamp.height = size;
+      const stampContext = stamp.getContext('2d');
+      stampContext.drawImage(source, x - radius, y - radius, size, size, 0, 0, size, size);
+      const innerRadius = Math.max(0, radius * (1 - softness));
+      const gradient = stampContext.createRadialGradient(radius, radius, innerRadius, radius, radius, radius);
+      addFeatherStops(gradient, softness);
+      stampContext.globalCompositeOperation = 'destination-in';
+      stampContext.fillStyle = gradient;
+      stampContext.fillRect(0, 0, size, size);
+      canvas.getContext('2d').drawImage(stamp, x - radius, y - radius);
+    }
+
+    applyRevealStroke(kind, stroke) {
+      let previous = null;
+      for (const point of stroke.points) {
+        const current = point;
+        if (!previous) this.applyRevealDab(kind, current.x, current.y, stroke.radius, stroke.softness);
+        else {
+          const distance = Math.hypot(current.x - previous.x, current.y - previous.y);
+          const steps = Math.max(1, Math.ceil(distance / Math.max(1, stroke.radius * 0.24)));
+          for (let step = 1; step <= steps; step += 1) {
+            const progress = step / steps;
+            this.applyRevealDab(kind, previous.x + ((current.x - previous.x) * progress), previous.y + ((current.y - previous.y) * progress), stroke.radius, stroke.softness);
+          }
+        }
+        previous = current;
+      }
+    }
+
+    applyCleanupStroke(kind, stroke) {
+      if (stroke.mode === 'reveal') this.applyRevealStroke(kind, stroke);
+      else this.applyEraseStroke(kind, stroke);
     }
 
     normalizeCrop(crop) {
@@ -420,7 +476,7 @@
         }
         context.restore();
       }
-      if (this.elements.sheetTool.value === 'erase' && this.brushHover) {
+      if (this.elements.sheetTool.value !== 'crop' && this.brushHover) {
         const radius = Number(this.elements.brushSize.value);
         context.save();
         context.strokeStyle = 'rgba(255, 255, 255, 0.95)';
@@ -510,19 +566,21 @@
     pointerDown(event) {
       if (!this.descriptor) return;
       const point = this.sourcePoint(event);
-      if (this.elements.sheetTool.value === 'erase') {
-        if (this.eraseStrokes[this.group].length >= 120) {
-          this.showMessage('Save the current cleanup before adding more erase strokes.', true);
+      if (this.elements.sheetTool.value !== 'crop') {
+        if (this.cleanupStrokes[this.group].length >= 120) {
+          this.showMessage('Save the current brush strokes before adding more.', true);
           return;
         }
+        const snappedPoint = { x: Math.round(point.x), y: Math.round(point.y) };
         const stroke = {
+          mode: this.elements.sheetTool.value,
           radius: Number(this.elements.brushSize.value),
           softness: Number(this.elements.brushSoftness.value) / 100,
-          points: [{ x: Math.round(point.x), y: Math.round(point.y) }]
+          points: [snappedPoint]
         };
-        this.eraseStrokes[this.group].push(stroke);
-        this.applyEraseSegment(this.group, null, point, stroke.radius, stroke.softness);
-        this.drag = { mode: 'erase', stroke, previous: point };
+        this.cleanupStrokes[this.group].push(stroke);
+        this.applyCleanupStroke(this.group, stroke);
+        this.drag = { mode: 'brush', stroke, previous: snappedPoint };
         this.brushHover = point;
         this.dirty = this.hasPendingChanges();
         this.syncToolControls();
@@ -551,18 +609,21 @@
 
     pointerMove(event) {
       const point = this.sourcePoint(event);
-      if (this.elements.sheetTool.value === 'erase') {
+      if (this.elements.sheetTool.value !== 'crop') {
         this.brushHover = point;
-        if (!this.drag || this.drag.mode !== 'erase') {
+        if (!this.drag || this.drag.mode !== 'brush') {
           this.renderSheet();
           return;
         }
         const stroke = this.drag.stroke;
         const distance = Math.hypot(point.x - this.drag.previous.x, point.y - this.drag.previous.y);
         if (distance >= Math.max(1, stroke.radius * 0.08) && stroke.points.length < 600) {
-          this.applyEraseSegment(this.group, this.drag.previous, point, stroke.radius, stroke.softness);
-          stroke.points.push({ x: Math.round(point.x), y: Math.round(point.y) });
-          this.drag.previous = point;
+          const snappedPoint = { x: Math.round(point.x), y: Math.round(point.y) };
+          if (stroke.mode === 'reveal') {
+            this.applyRevealStroke(this.group, { ...stroke, points: [this.drag.previous, snappedPoint] });
+          } else this.applyEraseSegment(this.group, this.drag.previous, snappedPoint, stroke.radius, stroke.softness);
+          stroke.points.push(snappedPoint);
+          this.drag.previous = snappedPoint;
           this.renderSheet();
           this.renderPreview();
         }
@@ -692,7 +753,8 @@
         crop: this.currentCrop(),
         layout: this.currentLayout(),
         layerScale: this.currentLayerScale(),
-        eraseStrokeCount: this.eraseStrokes[this.group].length,
+        brushStrokeCount: this.cleanupStrokes[this.group].length,
+        eraseStrokeCount: this.cleanupStrokes[this.group].filter(stroke => stroke.mode !== 'reveal').length,
         dirty: this.dirty
       });
     }
@@ -709,7 +771,7 @@
           layout: this.defaultLayout,
           stateLayouts: this.layout,
           stateScales: this.layerScaleByState,
-          eraseStrokes: this.eraseStrokes
+          cleanupStrokes: this.cleanupStrokes
         });
         this.descriptor = descriptor;
         this.definition = definitionFrom(descriptor.manifest);
@@ -719,12 +781,12 @@
         ]));
         this.suggestions = clone(this.mapping);
         this.initializeLayouts();
-        this.eraseStrokes = { eyes: [], brows: [], mouth: [] };
+        this.cleanupStrokes = { eyes: [], brows: [], mouth: [] };
         this.dirty = false;
         await this.loadAssets();
         this.render();
         await this.onSaved(descriptor);
-        this.showMessage('Sprite cleanup and mapping saved. The avatar JSON and preview are updated.');
+        this.showMessage('Mapping saved. Final transparent sprite PNGs were baked, and editable source sheets were retained for the reveal brush.');
         if (activate) {
           const active = await this.bridge.activateAvatar(descriptor.id);
           await this.onActivate(active);
@@ -770,13 +832,13 @@
       });
       this.elements.brushSoftness.addEventListener('input', () => this.syncToolControls());
       this.elements.undoErase.addEventListener('click', () => {
-        this.eraseStrokes[this.group].pop();
+        this.cleanupStrokes[this.group].pop();
         this.rebuildSheetCanvas(this.group);
         this.dirty = this.hasPendingChanges();
         this.render();
       });
       this.elements.resetErase.addEventListener('click', () => {
-        this.eraseStrokes[this.group] = [];
+        this.cleanupStrokes[this.group] = [];
         this.rebuildSheetCanvas(this.group);
         this.dirty = this.hasPendingChanges();
         this.render();
